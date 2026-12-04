@@ -12,7 +12,8 @@ apps/web/
 ├── assets/       served verbatim – the favicon, the app icons, the PWA's images
 └── src/
     ├── main.tsx        the boot order before React: the theme stamp, the navigation wiring, the bfcache reload, the mount
-    ├── routes.tsx      the route and widget tables, the sections, the gate, and the two chromes
+    ├── routes.tsx      the route and widget tables, the gate, and the two chromes
+    ├── sections.tsx    the sections, the one rule that grants them, and its provider
     ├── public.tsx      the screens anyone may open without signing in, and all they stand in
     ├── module-seams.tsx   every seam below, mounted together under the section grants
     ├── participant-menus.tsx   the cases' entries in the menus of a person's and a unit's screens

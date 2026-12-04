@@ -5,6 +5,12 @@
  */
 
 export {
+  dismissFullScreen,
+  useDeclareFullScreen,
+  useIsFullScreen,
+  whenScreenSettles,
+} from "./behavior/full-screen"
+export {
   expectPop,
   expectPush,
   setNavDirection,
@@ -90,6 +96,7 @@ export { TabBar } from "./components/tabbar/TabBar"
 export type { TabBarItem, TabBarProps } from "./components/tabbar/TabBar"
 export { Timeline, TimelineEntry } from "./components/timeline/Timeline"
 export type { TimelineEntryProps, TimelineProps } from "./components/timeline/Timeline"
+export { useUnitAvatarPicture } from "./components/unitavatar/unit-avatar-picture"
 export { UnitAvatar, cmtAvatarNumber, istAvatarNumber } from "./components/unitavatar/UnitAvatar"
 export type { UnitAvatarProps } from "./components/unitavatar/UnitAvatar"
 export { VirtualList } from "./components/virtuallist/VirtualList"

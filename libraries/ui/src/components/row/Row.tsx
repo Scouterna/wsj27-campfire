@@ -25,6 +25,11 @@ export interface RowProps {
    */
   readonly link?: LinkTarget
   /**
+   * Called the moment a press on a linked row begins, before it navigates, so what the
+   * row opens can start loading while the finger is still down.
+   */
+  readonly onPressStart?: () => void
+  /**
    * The tile at the head of the row – an avatar, a mark.
    */
   readonly leading: ReactNode
@@ -109,7 +114,7 @@ export function Row(props: RowProps): ReactElement {
   }
 
   return props.link ? (
-    <Link className={className} {...linkPropsOf(props.link)}>
+    <Link className={className} onPointerDown={props.onPressStart} {...linkPropsOf(props.link)}>
       {content}
     </Link>
   ) : (

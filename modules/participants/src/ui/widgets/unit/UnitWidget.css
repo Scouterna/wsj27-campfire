@@ -122,6 +122,11 @@
     }
   }
 
+  /* A press tints the row for as long as the finger is down, as a list row's does. */
+  .unit-widget-person:has(.unit-widget-person-text:active) {
+    background: color-mix(in srgb, var(--color-theme-ink) 11%, var(--color-theme-wash));
+  }
+
   .unit-widget-person-text:focus-visible {
     outline: none;
   }

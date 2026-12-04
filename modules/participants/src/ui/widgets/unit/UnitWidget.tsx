@@ -10,6 +10,7 @@ import { CareButton } from "../../components/carebutton/CareButton"
 import { GenderMark } from "../../components/gender/GenderMark"
 import { PictureMark } from "../../components/picturemark/PictureMark"
 import { UnitCard } from "../../components/unitcard/UnitCard"
+import { usePrefetchParticipant } from "../../screens/participant/use-participant"
 import { useParticipants } from "../../screens/participants/use-participants"
 import { useCareSheets } from "../../use-care-sheets"
 
@@ -47,6 +48,7 @@ interface PeopleCardProps {
  * @returns The card, or nothing when it holds nobody.
  */
 function PeopleCard(props: PeopleCardProps): ReactElement | null {
+  const prefetch = usePrefetchParticipant()
   if (props.people.length === 0) {
     return null
   }
@@ -61,6 +63,9 @@ function PeopleCard(props: PeopleCardProps): ReactElement | null {
             <div className="unit-widget-person" key={person.memberNo}>
               <Link
                 className="unit-widget-person-text"
+                onPointerDown={() => {
+                  prefetch(person.memberNo)
+                }}
                 params={{ memberNo: person.memberNo }}
                 to="/participants/$memberNo"
               >

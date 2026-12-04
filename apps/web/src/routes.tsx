@@ -8,48 +8,35 @@ import {
   subscribeToSession,
   watchExpiry,
 } from "@scouterna/wsj27-campfire-authentication"
-import {
-  casesRoutes,
-  casesSectionLabel,
-  casesWidgets,
-  useCasesAccess,
-  type CasesAccess,
-} from "@scouterna/wsj27-campfire-cases"
-import { HandbookOffline, handbookRoutes } from "@scouterna/wsj27-campfire-handbook"
+import { casesRoutes, casesWidgets, useCasesAccess } from "@scouterna/wsj27-campfire-cases"
+import { handbookRoutes } from "@scouterna/wsj27-campfire-handbook"
 import { HomeScreen } from "@scouterna/wsj27-campfire-home"
-import { host } from "@scouterna/wsj27-campfire-host"
+import { host, sendToShell } from "@scouterna/wsj27-campfire-host"
 import { journeyWidgets } from "@scouterna/wsj27-campfire-journey"
-import { materialRoutes, materialSectionLabel } from "@scouterna/wsj27-campfire-material"
+import { materialRoutes } from "@scouterna/wsj27-campfire-material"
 import {
   participantsRoutes,
-  participantsSectionLabel,
   participantsWidgets,
   ViewerProvider,
   type Viewer,
 } from "@scouterna/wsj27-campfire-participants"
 import {
-  BookIcon,
   Button,
   Card,
-  ChatIcon,
   cmtAvatarNumber,
   cmtTheme,
   expectPop,
   Fab,
-  FolderIcon,
-  HomeIcon,
   matchScreen,
   mountRoutes,
   NavigationBar,
   OverflowMenu,
   PageHeading,
   PageTitle,
-  ParticipantsIcon,
   ProfilePill,
   RevealProvider,
   reveals,
   rootRoute,
-  SectionsProvider,
   setNavDirection,
   SideMenu,
   storedTheme,
@@ -62,9 +49,11 @@ import {
   usePageTitle,
   useRevealLookup,
   useSectionLookup,
+  useUnitAvatarPicture,
   WidgetsProvider,
   type Address,
   type AppPath,
+  type NavDirection,
   type PageActionsProps,
   type Routes,
   type ScreenSpec,
@@ -76,28 +65,38 @@ import {
   hasAnyRole,
   leaderUnit,
   RolesProvider,
-  useRoles,
   UserProvider,
   type Role,
   type User,
 } from "@scouterna/wsj27-campfire-utils"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { createRouter, Link, useRouterState, type RouteComponent } from "@tanstack/react-router"
-import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from "react"
+import { useEffect, useState, type ReactElement, type ReactNode } from "react"
 
 import { ModuleSeams } from "./module-seams"
 import {
+  afterTransition,
   historyIndex,
   markPush,
+  reassertPoppedScroll,
   rootTrail,
   scrollToTop,
   sectionSwitch,
   titleTrail,
   useNavigationBookkeeping,
+  useRenderedPathname,
 } from "./navigation"
 import { Outline } from "./outline"
 import { isPublic, PublicChrome, publicScreens } from "./public"
 import { adoptCacheOwner, forgetCache, queryClient } from "./query"
+import { isGranted, SectionGrants, sections } from "./sections"
+import {
+  historyBack,
+  initialsOf,
+  useShellBridge,
+  type BackControl,
+  type ShellRouter,
+} from "./shell"
 
 /**
  * The route tree, and the chrome around it. This is the composition root – the one place
@@ -133,134 +132,6 @@ const screens = guardScreens({
   ...materialRoutes,
   ...participantsRoutes,
 } satisfies Routes)
-
-/**
- * One section the menus can offer, and the rule that grants it.
- */
-interface AppSection {
-  /**
-   * The icon beside or above the label.
-   */
-  readonly icon: ReactElement
-  /**
-   * The id the screens' `tab` fields name.
-   */
-  readonly id: string
-  /**
-   * Whether the section is granted, by what is known of the signed-in person.
-   */
-  readonly isGranted: (grants: Grants) => boolean
-  /**
-   * The menu label, given the roles – a leader's participants section wears their own
-   * unit's name.
-   */
-  readonly label: (roles: readonly Role[]) => string
-  /**
-   * The section's start screen.
-   */
-  readonly path: AppPath
-}
-
-/**
- * What a section can be granted by: the roles, the reveals as they stand – the lookup
- * answers by a reveal's id – and what the cases service lets the person do, which it
- * alone decides.
- */
-interface Grants {
-  readonly cases: CasesAccess
-  readonly isRevealed: (id: string) => boolean
-  readonly roles: readonly Role[]
-}
-
-/**
- * The sections, in menu order: home for everyone, the participants, material, and
- * handbook sections for a leader and for any management function, and the cases section
- * for whoever the cases service lets in.
- */
-const sections: readonly AppSection[] = [
-  { icon: <HomeIcon />, id: "home", isGranted: () => true, label: () => "Hem", path: "/" },
-  {
-    icon: <ParticipantsIcon />,
-    id: "participants",
-    // The reveal gates the section for everyone, so until the moment the contingent's
-    // people are offered to nobody and the address answers as not found. A curtain,
-    // not a lock – the service's own gates scope the data itself.
-    isGranted: ({ isRevealed, roles }) =>
-      hasAnyRole(roles, "leader", "cmt") && isRevealed(unitsReveal.id),
-    label: participantsSectionLabel,
-    path: "/participants",
-  },
-  {
-    icon: <ChatIcon />,
-    id: "cases",
-    // Whoever the cases service offers a type to open, or lists a case for.
-    isGranted: ({ cases }) => cases.isGranted,
-    label: () => casesSectionLabel,
-    path: "/cases",
-  },
-  {
-    icon: <FolderIcon />,
-    id: "material",
-    // No reveal, because the material is not part of the surprise – only the card naming
-    // a reader's own unit waits for it.
-    isGranted: ({ roles }) => hasAnyRole(roles, "leader", "cmt"),
-    label: materialSectionLabel,
-    path: "/material",
-  },
-  {
-    icon: <BookIcon />,
-    id: "handbook",
-    isGranted: ({ roles }) => hasAnyRole(roles, "leader", "cmt"),
-    label: () => "Handbok",
-    path: "/handbook",
-  },
-]
-
-/**
- * Whether the section a screen belongs to is granted – the one predicate the menus
- * filter with, the chrome resolves title, marked section, and back with, and the guard
- * mounts with, handed to them all through `SectionsProvider`. Fail closed on purpose – a
- * screen whose tab names no section is granted to nobody, so a typo hides a screen
- * loudly in development rather than publishing it to everyone.
- * @param tab The screen's declared section id.
- * @param grants What is known of the signed-in person.
- * @returns True when the named section is granted.
- */
-function isGranted(tab: string | undefined, grants: Grants): boolean {
-  const section = sections.find((candidate) => candidate.id === tab)
-  return section?.isGranted(grants) ?? false
-}
-
-type SectionGrantsProps = {
-  /**
-   * The subtree that asks which sections are granted.
-   */
-  readonly children: ReactNode
-}
-
-/**
- * Hands the section rule down, live – a reveal opening or the cases service answering
- * changes every menu and guard under it at once.
- * @param props The subtree.
- * @returns The subtree, with the rule in scope.
- */
-function SectionGrants(props: SectionGrantsProps): ReactElement {
-  const roles = useRoles()
-  const isRevealed = useRevealLookup()
-  const cases = useCasesAccess()
-  const lookup = useCallback(
-    (id: string) => isGranted(id, { cases, isRevealed, roles }),
-    [cases, isRevealed, roles],
-  )
-  return (
-    <SectionsProvider isGranted={lookup}>
-      {/* Kept on the device from the start, whichever screen opens first, because the
-        handbook is what its reader reaches for where there is no connection. */}
-      {lookup("handbook") ? <HandbookOffline /> : null}
-      {props.children}
-    </SectionsProvider>
-  )
-}
 
 /**
  * Wraps each screen so one outside the person's sections renders the not-found page
@@ -385,6 +256,16 @@ function GatedChrome(props: AppChromeProps): ReactElement {
     })
   }, [gate.kind])
 
+  // A shell holds one sign-in webview while nobody is signed in, and drops its tabs the
+  // moment a session ends, so it hears of signing out from whichever page saw it.
+  useEffect(() => {
+    if (gate.kind !== "signed-out") {
+      return
+    }
+    sendToShell({ signedIn: false, type: "session" })
+    sendToShell({ name: storedTheme() ?? "blue", type: "theme" })
+  }, [gate.kind])
+
   // An empty fragment rather than null, because the router's inner wrap must return an
   // element, and the gate renders nothing while it waits.
   if (gate.kind === "asking" || gate.kind === "ending") {
@@ -394,7 +275,7 @@ function GatedChrome(props: AppChromeProps): ReactElement {
   if (gate.kind === "signed-out") {
     return (
       <ThemeProvider theme={storedTheme() ?? "blue"}>
-        <SignInScreen />
+        <SignInScreen isHosted={host.tier === "shell"} />
       </ThemeProvider>
     )
   }
@@ -508,21 +389,73 @@ function SignedInChrome(props: SignedInProps): ReactElement {
 }
 
 /**
- * The shell tier's chrome, which draws none, because the shell draws its own. It is the
- * seam the bridge conversation fills (ADR 018), so no screen can grow a native-only path
- * by accident.
+ * The shell tier's chrome, which draws none, because the shell draws its own. It reports
+ * over the bridge what the browser chrome would have drawn – the title, back, the bar's
+ * actions, the sections, and the theme – and does what the shell reports was tapped
+ * (ADR 018), so no screen can grow a native-only path by accident.
  * @param props The signed-in user, and the routed screens.
  * @returns The bare content column.
  */
 function ShellChrome(props: SignedInProps): ReactElement {
+  const user = props.user
+  const isRevealed = useRevealLookup()
+  const pathname = useRenderedPathname()
+  const found = matchScreen(pathname, screens)
+  const isSectionGranted = useSectionLookup()
+  const isGrantedScreen = found !== undefined && isSectionGranted(found.spec.tab ?? "")
+  // Read here rather than through the section lookup, so whether the cases service has
+  // answered and what it answered come from one render's reading. The two can otherwise
+  // disagree for a render, and the report sent then is the sign-in webview's only one.
+  const cases = useCasesAccess()
+  const hash = useRouterState({ select: (state) => state.location.hash })
   const title = usePageTitle() ?? ""
+  // A screen with no parent can still be pushed inside a tab – the profile, from the
+  // avatar on any screen – and a tab is a stack of its own with no section switches, so
+  // such a screen above the tab's first entry pops back to where it was opened from.
+  const back =
+    (isGrantedScreen ? backControlFor(pathname, found.spec.parent, user.roles) : undefined) ??
+    historyBack(shellRouter)
 
   useEffect(() => {
     document.title = title === "" ? "Campfire" : `${title} – Campfire`
   }, [title])
 
+  useNavigationBookkeeping(pathname, hash, title)
+
+  // The mark waits for the units reveal, as the browser's profile pill does, and the
+  // initials stand until it is drawn.
+  const avatar = useUnitAvatarPicture(
+    isRevealed(unitsReveal.id) && user.mark !== undefined
+      ? (user.mark.unitNumber ?? cmtAvatarNumber)
+      : undefined,
+  )
+
+  const hasAction = usePageActions()?.action !== undefined
+
+  useShellBridge({
+    back,
+    profile: {
+      ...(avatar !== undefined && { avatar }),
+      initials: initialsOf(user.name),
+      path: "/profile",
+    },
+    router: shellRouter,
+    sections: cases.isPending
+      ? undefined
+      : sections
+          .filter((section) => isGranted(section.id, { cases, isRevealed, roles: user.roles }))
+          .map((section) => ({
+            icon: section.iconName,
+            id: section.id,
+            label: section.label(user.roles),
+            path: section.path,
+          })),
+    theme: themeFor(user),
+    title,
+  })
+
   return (
-    <main>
+    <main className="shell-page" data-action={hasAction ? "" : undefined}>
       <div className="content">{props.children}</div>
     </main>
   )
@@ -531,11 +464,31 @@ function ShellChrome(props: SignedInProps): ReactElement {
 /**
  * Goes back one entry, as a back the application asked for, so it slides back rather than
  * leaving the move to the platform.
+ * @param direction Which way the pop animates.
  */
-function popBack(): void {
-  setNavDirection("back")
+function popBack(direction: NavDirection): void {
+  setNavDirection(direction)
   expectPop()
   router.history.back()
+}
+
+/**
+ * A back control's action, run once the transition in flight is over – except for a pop
+ * the platform animated, which cannot wait, because its gesture has already shown the
+ * page beneath.
+ * @param go The move back, animated in the given direction.
+ * @returns The action, animating "back" unless told otherwise.
+ */
+function animatedBack(go: (direction: NavDirection) => void): BackControl["onBack"] {
+  return (direction: NavDirection = "back") => {
+    if (direction === "none") {
+      go(direction)
+    } else {
+      void afterTransition(() => {
+        go(direction)
+      })
+    }
+  }
 }
 
 /**
@@ -554,7 +507,7 @@ function backControlFor(
   pathname: string,
   parent: AppPath | undefined,
   roles: readonly Role[],
-): { readonly label: string; readonly onBack: () => void } | undefined {
+): BackControl | undefined {
   const index = historyIndex()
 
   // The trail is written by an effect after this render, so the switch that has not
@@ -575,12 +528,12 @@ function backControlFor(
       (section) => section.path !== "/" && section.path === pathname,
     )
     const previous = isCold || !isSectionStart ? undefined : titleTrail.get(index - 1)
-    return previous === undefined ? undefined : { label: previous, onBack: popBack }
+    return previous === undefined ? undefined : { label: previous, onBack: animatedBack(popBack) }
   }
 
-  const onBack = (): void => {
+  const go = (direction: NavDirection): void => {
     if (isCold) {
-      setNavDirection("back")
+      setNavDirection(direction)
       // No click for the capture-phase listener to see, so the push is declared here –
       // and a parent that is a section's start lands as one, so it does not offer back to
       // the page just left.
@@ -591,8 +544,9 @@ function backControlFor(
       void router.navigate({ to: parent })
       return
     }
-    popBack()
+    popBack(direction)
   }
+  const onBack = animatedBack(go)
 
   // The trail knows what the previous entry called itself. Cold – or where the trail
   // is empty – nothing has named the parent, because pages name themselves and the
@@ -634,7 +588,7 @@ function BrowserChrome(props: SignedInProps): ReactElement {
   // Live, so the menus, the marked section, and the pill's unit line all switch the
   // moment a reveal opens – the whole chrome changes as one, with no reload.
   const isRevealed = useRevealLookup()
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const pathname = useRenderedPathname()
   const hash = useRouterState({ select: (state) => state.location.hash })
   const found = matchScreen(pathname, screens)
   const isSectionGranted = useSectionLookup()
@@ -804,6 +758,27 @@ export const router = createRouter({
   defaultViewTransition: true,
   defaultNotFoundComponent: NotFoundRoute,
 })
+
+// Subscribed after the router's own scroll reset, which the router installs as it is
+// created, so a popped page's restored position is written back in the same task.
+// eslint-disable-next-line unicorn/no-top-level-side-effects -- the router exists only here, and the subscription lives as long as it
+router.subscribe("onRendered", reassertPoppedScroll)
+
+/**
+ * The router as the shell's taps drive it.
+ */
+const shellRouter: ShellRouter = {
+  go: (delta) => {
+    router.history.go(delta)
+  },
+  navigate: (target) => {
+    void router.navigate(
+      typeof target === "string"
+        ? { href: target }
+        : ({ params: target.params, to: target.to } as never),
+    )
+  },
+}
 
 declare module "@tanstack/react-router" {
   interface Register {

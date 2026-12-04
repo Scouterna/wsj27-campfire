@@ -179,7 +179,7 @@ describe("the troop listing", () => {
     ).toBe(true)
     expect(troop.every((row) => row.forms_data === undefined)).toBe(true)
 
-    expect(await listing("/participants/troopinfo/2", "program@wsj.se")).toHaveLength(40)
+    expect(await listing("/participants/troopinfo/2", "program@wsj.se")).toHaveLength(41)
     const leaders = await listing("/participants/troopinfo/al", "program@wsj.se")
     expect(leaders).toHaveLength(6)
     expect(leaders.every((row) => row.contact_info === undefined)).toBe(true)
@@ -241,7 +241,7 @@ describe("the whole contingent", () => {
       }
     }
 
-    expect(whole).toHaveLength(60)
+    expect(whole).toHaveLength(61)
     expect(new Set(whole.map((record) => record.member_no)).size).toBe(whole.length)
     expect(whole.toSorted((left, right) => left.member_no - right.member_no)).toEqual(
       byListing
