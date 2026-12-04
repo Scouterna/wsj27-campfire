@@ -22,12 +22,14 @@ import { LeafIcon } from "./set/LeafIcon"
 import { MailIcon } from "./set/MailIcon"
 import { MoreIcon } from "./set/MoreIcon"
 import { ParticipantsIcon } from "./set/ParticipantsIcon"
+import { PauseIcon } from "./set/PauseIcon"
 import { PencilIcon } from "./set/PencilIcon"
 import { PersonIcon } from "./set/PersonIcon"
 import { PersonPlusIcon } from "./set/PersonPlusIcon"
 import { PhoneIcon } from "./set/PhoneIcon"
 import { PictureIcon } from "./set/PictureIcon"
 import { PictureOffIcon } from "./set/PictureOffIcon"
+import { PlayIcon } from "./set/PlayIcon"
 import { PlusIcon } from "./set/PlusIcon"
 import { RotateLeftIcon } from "./set/RotateLeftIcon"
 import { RotateRightIcon } from "./set/RotateRightIcon"
@@ -63,12 +65,14 @@ const icons: readonly (readonly [string, (props: IconProps) => ReactElement])[] 
   ["Mail", MailIcon],
   ["More", MoreIcon],
   ["Participants", ParticipantsIcon],
+  ["Pause", PauseIcon],
   ["Pencil", PencilIcon],
   ["Person", PersonIcon],
   ["Person plus", PersonPlusIcon],
   ["Phone", PhoneIcon],
   ["Picture", PictureIcon],
   ["Picture off", PictureOffIcon],
+  ["Play", PlayIcon],
   ["Plus", PlusIcon],
   ["Rotate left", RotateLeftIcon],
   ["Rotate right", RotateRightIcon],

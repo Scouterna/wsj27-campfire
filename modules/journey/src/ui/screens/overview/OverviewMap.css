@@ -1,0 +1,104 @@
+/* Everyone at once: the region in the theme's colors, a count at every place someone is. */
+
+@layer screen {
+  .overview-map {
+    border-radius: var(--border-radius-surface);
+    display: flex;
+    position: relative;
+    height: 440px;
+    overflow: hidden;
+  }
+
+  .overview-map-canvas {
+    flex: 1;
+  }
+
+  .overview-spot {
+    align-items: center;
+    background: var(--color-theme-ink);
+    border: 2px solid var(--color-sheet);
+    border-radius: var(--border-radius-round);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+    color: var(--color-theme-on-ink);
+    display: flex;
+    font-size: var(--font-size-caption);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-strong);
+    cursor: pointer;
+    font-family: inherit;
+    justify-content: center;
+    min-width: 2em;
+    padding: 3px 7px;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-theme-ink);
+      outline-offset: 2px;
+    }
+  }
+
+  /* The spot whose card is open, ringed so the card can be told whose it is. */
+  .overview-spot-picked {
+    box-shadow:
+      0 0 0 3px var(--color-sheet),
+      0 0 0 5px var(--color-theme-ink);
+  }
+
+  .overview-spot-moving {
+    background: var(--color-theme-bright);
+    color: var(--color-theme-on-bright);
+  }
+
+  /* Who is at a spot, in the map's corner, over the map so it stays in full screen. Never
+     taller than the map, and scrolling within itself where a place holds many. */
+  .overview-map-card {
+    background: var(--color-sheet);
+    border-radius: var(--border-radius-default);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 20%);
+    left: var(--spacing-stack);
+    max-height: calc(100% - 2 * var(--spacing-stack));
+    max-width: min(320px, calc(100% - 2 * var(--spacing-stack)));
+    overflow: auto;
+    padding: var(--spacing-stack) var(--spacing-group);
+    position: absolute;
+    top: var(--spacing-stack);
+    z-index: 1;
+
+    & header {
+      align-items: center;
+      display: flex;
+      gap: var(--spacing-stack);
+      justify-content: space-between;
+    }
+
+    & header button {
+      align-items: center;
+      background: none;
+      border: 0;
+      color: var(--color-ink-secondary);
+      cursor: pointer;
+      display: flex;
+      min-height: 32px;
+      min-width: 32px;
+      justify-content: center;
+      padding: 0;
+    }
+
+    & ul {
+      list-style: none;
+      margin: var(--spacing-stack) 0 0;
+      padding: 0;
+    }
+
+    & a {
+      color: var(--color-theme-ink);
+      display: block;
+      font-size: var(--font-size-footnote);
+      padding: 4px 0;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}

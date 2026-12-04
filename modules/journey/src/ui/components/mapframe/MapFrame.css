@@ -1,0 +1,98 @@
+/* A map that can fill the screen, with the control that does it in its top corner. */
+
+@layer screen {
+  .map-frame {
+    /* Undoes the browser's own popover dress, which applies in its place too, since the
+       element is a popover only to be lifted out of it. */
+    background: none;
+    border: 0;
+    color: inherit;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: auto;
+    inset: auto;
+    margin: 0;
+    overflow: visible;
+    padding: 0;
+    position: relative;
+    width: auto;
+
+    /* The map keeps its own height in its place and grows into whatever more the frame
+       has, the whole screen included. */
+    & > :first-child {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    /* Full screen, it covers the viewport edge to edge, square-cornered. */
+    &:popover-open {
+      inset: 0;
+      position: fixed;
+
+      & > :first-child {
+        border-radius: 0;
+      }
+    }
+
+    /* No backdrop, because the map covers the screen on its own. In a shell's webview
+       the backdrop hides the page under the native bars, and goes on hiding it after the
+       map has shrunk back. */
+    &::backdrop {
+      display: none;
+    }
+
+    /* From the moment it starts growing until it starts shrinking, the control keeps
+       clear of what the device draws over the screen's edges. */
+    &[data-fills-screen] {
+      --map-frame-safe-right: max(env(safe-area-inset-right, 0px), var(--spacing-stack));
+      --map-frame-safe-top: max(env(safe-area-inset-top, 0px), var(--spacing-group));
+      --map-frame-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--spacing-stack));
+      --map-frame-safe-left: max(env(safe-area-inset-left, 0px), var(--spacing-stack));
+    }
+  }
+
+  /* The space around the pill is the button's own, so it is a target a finger can find. */
+  .map-frame-toggle {
+    background: none;
+    border: 0;
+    color: var(--color-theme-ink);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    padding: calc(var(--spacing-stack) + var(--map-frame-safe-top, 0px))
+      calc(var(--spacing-stack) + var(--map-frame-safe-right, 0px)) var(--spacing-stack)
+      var(--spacing-stack);
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: 1;
+
+    & span {
+      background: color-mix(in srgb, var(--color-sheet) 80%, transparent);
+      border-radius: var(--border-radius-round);
+      font-size: var(--font-size-detail);
+      font-weight: var(--font-weight-strong);
+      padding: 2px var(--spacing-stack);
+    }
+
+    &:active span {
+      background: color-mix(in srgb, var(--color-theme-ink) 14%, var(--color-sheet));
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-theme-ink);
+      outline-offset: -2px;
+    }
+  }
+
+  /* The controls under a map that fills the screen, on a bar of their own so the map's
+     own controls stay clear of them, and clear of what the device draws over the
+     edges. */
+  .map-frame-controls {
+    background: var(--color-sheet);
+    padding: var(--spacing-stack) calc(var(--spacing-container) + var(--map-frame-safe-right, 0px))
+      calc(var(--spacing-stack) + var(--map-frame-safe-bottom, 0px))
+      calc(var(--spacing-container) + var(--map-frame-safe-left, 0px));
+  }
+}

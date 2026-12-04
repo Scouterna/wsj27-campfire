@@ -12,7 +12,7 @@ import { casesRoutes, casesWidgets, useCasesAccess } from "@scouterna/wsj27-camp
 import { handbookRoutes } from "@scouterna/wsj27-campfire-handbook"
 import { HomeScreen } from "@scouterna/wsj27-campfire-home"
 import { host, sendToShell } from "@scouterna/wsj27-campfire-host"
-import { journeyWidgets } from "@scouterna/wsj27-campfire-journey"
+import { journeyRoutes, journeyWidgets } from "@scouterna/wsj27-campfire-journey"
 import { materialRoutes } from "@scouterna/wsj27-campfire-material"
 import { participantsRoutes, participantsWidgets } from "@scouterna/wsj27-campfire-participants"
 import { pollsRoutes, pollsWidgets } from "@scouterna/wsj27-campfire-polls"
@@ -131,6 +131,7 @@ const screens = guardScreens({
   ...handbookRoutes,
   ...materialRoutes,
   ...participantsRoutes,
+  ...journeyRoutes,
   ...pollsRoutes,
 } satisfies Routes)
 

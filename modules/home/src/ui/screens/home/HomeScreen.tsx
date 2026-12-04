@@ -24,11 +24,13 @@ import { RevealWidget } from "../../widgets/reveal/RevealWidget"
  * because the welcome says what the reader can do here and none of that is true before
  * the curtain opens.
  *
- * The countdown leads, under the messages, as the one thing everyone shares. A leader finds
- * what waits for their answer under it – today's Läget first, then the other polls – because
- * answering takes a minute and the contingent is waiting on it. The contingent management
- * finds every unit's Läget there instead. Whoever follows cases up finds their own and the
- * latest ones that wait for someone under that.
+ * A leader's day leads during the trip, under the messages and ahead of the countdown,
+ * because what the unit does today is what a leader opens the app for then; the card
+ * itself stays away outside the trip. The countdown follows, as the one thing everyone
+ * shares. A leader finds what waits for their answer under it – today's Läget first, then
+ * the other polls – because answering takes a minute and the contingent is waiting on it.
+ * The contingent management finds every unit's Läget there instead. Whoever follows cases
+ * up finds their own and the latest ones that wait for someone under that.
  *
  * The title is a static välkommen on purpose – no name, because names run long, and no
  * clock.
@@ -48,6 +50,7 @@ export function HomeScreen(): ReactElement {
       <PageTitle title="Välkommen" />
       <RevealWidget reveal={unitsReveal} />
       {isUnitsRevealed && <MessagesWidget messages={messages} roles={roles} />}
+      {isUnitsRevealed && isLeader && <Widget id="journey:today" />}
       {isUnitsRevealed && <Widget id="journey:countdown" />}
       {isUnitsRevealed && isLeader && <Widget id="polls:laget" />}
       {isUnitsRevealed && isLeader && <Widget id="polls:waiting" />}

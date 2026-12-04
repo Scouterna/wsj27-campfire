@@ -1,5 +1,5 @@
-import { useDeclareFullScreen, whenScreenSettles } from "@scouterna/wsj27-campfire-ui"
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react"
+import { useDeclareFullScreen, whenScreenSettles } from "./full-screen"
 
 /**
  * An element that can grow out of its place to fill the screen, and shrink back into it.

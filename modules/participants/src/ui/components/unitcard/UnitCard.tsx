@@ -4,6 +4,7 @@ import {
   ThemeScope,
   UnitAvatar,
   unitTheme,
+  useFullScreen,
   type Theme,
 } from "@scouterna/wsj27-campfire-ui"
 import { useRouterState } from "@tanstack/react-router"
@@ -20,7 +21,6 @@ import {
 
 import type { Participant } from "../../../model/Participant"
 import type { Unit } from "../../../model/Unit"
-import { useFullScreen } from "./use-full-screen"
 
 import "./UnitCard.css"
 

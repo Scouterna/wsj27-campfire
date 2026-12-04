@@ -1,0 +1,25 @@
+/* The moment looked at, a quarter of an hour at a time, the moment beside it, and the
+   control that plays the trip. Tall enough to drag with a thumb. */
+
+@layer screen {
+  .time-controls {
+    align-items: center;
+    display: flex;
+    gap: var(--spacing-group);
+
+    & input {
+      accent-color: var(--color-theme-ink);
+      flex: 1;
+      margin: 0;
+      min-height: 44px;
+      min-width: 0;
+    }
+
+    & output {
+      color: var(--color-ink-secondary);
+      font-size: var(--font-size-footnote);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+}

@@ -58,23 +58,31 @@ export interface LinkTarget {
    * segment. Left out for an address without parameters.
    */
   readonly params?: Readonly<Record<string, string>>
+  /**
+   * The search params the address carries – a screen's own state, such as which unit
+   * and which moment it shows. Left out for an address without any.
+   */
+  readonly search?: Readonly<Record<string, string>>
 }
 
 /**
  * A link target as the router's link takes it, every part filled, so a component passes
  * one object rather than each part with its default.
  * @param target Where the link leads.
- * @returns The address, its parameters, and the passage to open at, if any.
+ * @returns The address, its parameters, its search params and the passage to open at, if
+ * any.
  */
 export function linkPropsOf(target: LinkTarget): {
   readonly hash?: string
   readonly params: Readonly<Record<string, string>>
+  readonly search?: Readonly<Record<string, string>>
   readonly to: AppPath
 } {
   return {
     params: target.params ?? {},
     to: target.to,
     ...(target.hash !== undefined && { hash: target.hash }),
+    ...(target.search !== undefined && { search: target.search }),
   }
 }
 
