@@ -57,8 +57,9 @@
     --color-theme-on-ink: #fff;
 
     /* The tones a fact wears when it says something about itself – positive for an
-       all-clear, caution for a question nobody answered, danger for the top of a
-       severity scale, info for a plain reading. They stand apart from the unit colors
+       all-clear, caution for a fact worth attention such as a question nobody answered
+       or a need someone has to meet, danger for the top of a severity scale, info for a
+       plain reading. They stand apart from the unit colors
        on purpose, because what a fact means must not swing with the unit wearing it.
        A tone carries only the roles a surface asks for – the wash a tinted plate sits
        on, the ink read on that wash, and the mark a filled dot fills with – so a tone

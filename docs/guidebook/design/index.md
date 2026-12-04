@@ -18,7 +18,7 @@ A theme is two tokens – the unit's bright color, its flag, and a darker ink of
 
 The theme goes on the document before React starts, so a returning brown-unit leader is greeted in brown rather than a flash of blue. Which unit wears which color is Campfire's own table in the design system, because the list of participants knows a unit only by its number.
 
-Status – an all-clear, an unanswered question, a severity – has tones of its own, apart from the unit colors, because what a fact means must not change with the unit reading it.
+Status – an all-clear, something worth attention, a severity – has tones of its own, apart from the unit colors, because what a fact means must not change with the unit reading it.
 
 ## Type
 

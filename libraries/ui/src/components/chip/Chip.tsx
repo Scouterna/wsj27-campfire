@@ -4,9 +4,10 @@ import "./Chip.css"
 
 /**
  * The tints a badge chip can wear: neutral for a plain fact in the unit's own color,
- * positive for an all-clear, warning for a fact someone has to act on.
+ * positive for an all-clear, caution for a fact worth attention, warning for a fact
+ * someone has to act on.
  */
-export type ChipTone = "neutral" | "positive" | "warning"
+export type ChipTone = "caution" | "neutral" | "positive" | "warning"
 
 export interface ChipProps {
   /**

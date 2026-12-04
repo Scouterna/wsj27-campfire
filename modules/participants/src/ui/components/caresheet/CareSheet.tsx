@@ -134,7 +134,7 @@ function FoodFacts(props: FoodFactsProps): ReactElement {
       {texts.otherAllergy !== undefined && <FreeText {...texts.otherAllergy} />}
       {diet !== undefined && (
         <div>
-          <Chip tone="positive">{dietName(diet.sort)}</Chip>
+          <Chip tone="caution">{dietName(diet.sort)}</Chip>
         </div>
       )}
       {texts.diet !== undefined && <FreeText {...texts.diet} />}
