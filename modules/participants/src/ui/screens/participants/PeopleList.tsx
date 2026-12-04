@@ -17,6 +17,7 @@ import { CareButton } from "../../components/carebutton/CareButton"
 import { GenderMark } from "../../components/gender/GenderMark"
 import { PictureMark } from "../../components/picturemark/PictureMark"
 import type { CareSheets } from "../../use-care-sheets"
+import { usePrefetchParticipant } from "../participant/use-participant"
 
 import "./PeopleList.css"
 
@@ -111,6 +112,7 @@ export interface PersonRowProps {
  */
 export const PersonRow = memo(function PersonRow(props: PersonRowProps): ReactElement {
   const { care, isUnitScoped, onOpenCare, person } = props
+  const prefetch = usePrefetchParticipant()
   const detail = rowDetail(person, isUnitScoped)
   const avatarNumber = avatarNumberFor(person)
   // A deltagare's age is the fact a leader reaches for, as on the home screen; a grown
@@ -141,6 +143,9 @@ export const PersonRow = memo(function PersonRow(props: PersonRowProps): ReactEl
           ),
         })}
       link={{ to: "/participants/$memberNo", params: { memberNo: person.memberNo } }}
+      onPressStart={() => {
+        prefetch(person.memberNo)
+      }}
       {...((arePicturesWithheld || person.gender !== undefined || age !== undefined) && {
         trailing: (
           <span className="person-row-facts">

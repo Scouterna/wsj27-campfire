@@ -136,7 +136,7 @@ test("says where the management's rows come from only where the line has room", 
   await page.setViewportSize({ height: 768, width: 1024 })
   await page.goto("/participants")
   await signInAs(page, "Anna Almgren")
-  await expect(page.getByRole("status")).toHaveText("60 personer i kontingenten")
+  await expect(page.getByRole("status")).toHaveText("61 personer i kontingenten")
 
   // The whole contingent keeps its line – role, unit, and the unit's name – and a wide
   // screen says where the person comes from after it. Searched for, because the rows far
@@ -223,7 +223,7 @@ test("marks who said no to published pictures, without a health grant", async ({
 test("shows the management without a health grant who said no to pictures", async ({ page }) => {
   await page.goto("/participants")
   await signInAs(page, "Arvid Ask")
-  await expect(page.getByRole("status")).toHaveText("60 personer i kontingenten")
+  await expect(page.getByRole("status")).toHaveText("61 personer i kontingenten")
 
   const withheld = { name: "Bilder får inte publiceras" }
   await page.getByRole("searchbox", { name: "Sök deltagare" }).fill("Ester Dahl")
@@ -264,9 +264,22 @@ test("opens a unit's card up to the map of where it lives, and folds it back", a
     .poll(async () => map.boundingBox())
     .toEqual({ height: viewport?.height, width: viewport?.width, x: 0, y: 0 })
 
+  // A layer of its own, as a native full-screen map is – the focus on the way back, and
+  // the page behind out of reach.
+  await expect(shrink).toBeFocused()
+  await expect(page.getByRole("dialog", { name: "Karta i helskärm" })).toBeVisible()
+  const title = page.getByRole("heading", { level: 1, name: "Avdelning 1", includeHidden: true })
+  await expect
+    .poll(async () => title.evaluate((node) => node.closest("[inert]") !== null))
+    .toBe(true)
+
   await page.keyboard.press("Escape")
   await expect(page.getByRole("button", { name: "Helskärm" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Helskärm" })).toBeFocused()
   await expect(close).toBeVisible()
+  await expect
+    .poll(async () => title.evaluate((node) => node.closest("[inert]") !== null))
+    .toBe(false)
 
   await page.getByRole("button", { name: "Helskärm" }).click()
   await shrink.click()
@@ -277,6 +290,13 @@ test("opens a unit's card up to the map of where it lives, and folds it back", a
       return box?.y
     })
     .toBeGreaterThan(0)
+
+  // A person visited and gone back from finds the card as it was left, so the scroll
+  // position restored with it points at what was there.
+  await page.locator('a[href^="/participants/1"]').first().click()
+  await expect(page.getByRole("heading", { level: 1, name: "Avdelning 1" })).toHaveCount(0)
+  await page.goBack()
+  await expect(close).toHaveAttribute("aria-expanded", "true")
 
   await close.click()
   await expect(page.getByRole("button", { name: "Visa på kartan" })).toHaveAttribute(
@@ -307,16 +327,23 @@ test("lets the management search the contingent and narrow it by roll", async ({
 
   await page.locator(".sidemenu").getByRole("link", { name: "Deltagare" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Deltagare" })).toBeVisible()
-  await expect(page.getByRole("status")).toHaveText("60 personer i kontingenten")
+  await expect(page.getByRole("status")).toHaveText("61 personer i kontingenten")
 
-  // Searching narrows, counts what is shown, and lands in the address.
-  await page.getByRole("searchbox", { name: "Sök deltagare" }).fill("ström")
-  await expect(page.getByRole("status")).toHaveText("2 av 60 personer")
+  // Searching narrows, counts what is shown, and lands in the address. A name is
+  // searched as typed, never corrected, and the keyboard's Search key puts it away.
+  const search = page.getByRole("searchbox", { name: "Sök deltagare" })
+  await expect(search).toHaveAttribute("autocorrect", "off")
+  await expect(search).toHaveAttribute("spellcheck", "false")
+  await expect(search).toHaveAttribute("enterkeyhint", "search")
+  await search.fill("ström")
+  await expect(page.getByRole("status")).toHaveText("2 av 61 personer")
   await expect(page).toHaveURL(/q=str%C3%B6m/)
+  await search.press("Enter")
+  await expect(search).not.toBeFocused()
 
   // A roll on top of the search narrows further, and the search survives the chip.
   await page.getByRole("button", { name: "Ledare", pressed: false }).click()
-  await expect(page.getByRole("status")).toHaveText("1 av 60 personer")
+  await expect(page.getByRole("status")).toHaveText("1 av 61 personer")
   await expect(page.getByRole("button", { name: "Ledare", pressed: true })).toBeVisible()
   await expect(page.getByRole("searchbox", { name: "Sök deltagare" })).toHaveValue("ström")
   await expect(page.getByRole("listitem")).toHaveCount(1)
@@ -350,7 +377,7 @@ test("reads the management the whole contingent in one request", async ({ page }
   })
   await page.goto("/participants")
   await signInAs(page, "Anna Almgren")
-  await expect(page.getByRole("status")).toHaveText("60 personer i kontingenten")
+  await expect(page.getByRole("status")).toHaveText("61 personer i kontingenten")
 
   // One answer holds every unit, the IST, and the management.
   const search = page.getByRole("searchbox", { name: "Sök deltagare" })
@@ -368,7 +395,7 @@ test("returns from a person to the list exactly as it was left", async ({ page }
 
   await page.getByRole("searchbox", { name: "Sök deltagare" }).fill("ström")
   await page.getByRole("button", { name: "Ledare", pressed: false }).click()
-  await expect(page.getByRole("status")).toHaveText("1 av 60 personer")
+  await expect(page.getByRole("status")).toHaveText("1 av 61 personer")
 
   await page.getByRole("link", { name: /Hanna Hellström/ }).click()
   await expect(page).toHaveTitle("Hanna Hellström – Campfire")
@@ -376,7 +403,7 @@ test("returns from a person to the list exactly as it was left", async ({ page }
   await page.goBack()
   await expect(page.getByRole("searchbox", { name: "Sök deltagare" })).toHaveValue("ström")
   await expect(page.getByRole("button", { name: "Ledare", pressed: true })).toBeVisible()
-  await expect(page.getByRole("status")).toHaveText("1 av 60 personer")
+  await expect(page.getByRole("status")).toHaveText("1 av 61 personer")
   await expect(page.getByRole("link", { name: /Hanna Hellström/ })).toBeVisible()
 })
 
@@ -392,7 +419,7 @@ test("browses the contingent by unit, down to a person", async ({ page }) => {
   // IST outside them, then the management by funktion, so everyone in the contingent is
   // reachable through the groups view.
   await expect(page.getByRole("link", { name: /Avdelning 1.*8 personer/ })).toBeVisible()
-  await expect(page.getByRole("link", { name: /Avdelning 2.*40 personer/ })).toBeVisible()
+  await expect(page.getByRole("link", { name: /Avdelning 2.*41 personer/ })).toBeVisible()
   await expect(page.getByRole("link", { name: /IST-patrull 1 Ekoxe · 1 person$/ })).toBeVisible()
   await expect(page.getByRole("link", { name: /IST-patrull 7 Tordyvel · 1 person$/ })).toBeVisible()
   await expect(page.getByRole("link", { name: /IST utan patrull.*1 person$/ })).toBeVisible()
@@ -426,10 +453,17 @@ test("browses the contingent by unit, down to a person", async ({ page }) => {
 
   await page.getByRole("link", { name: /Avdelning 2/ }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Avdelning 2" })).toBeVisible()
-  await expect(page.getByRole("status")).toHaveText("40 personer i avdelningen")
+  await expect(page.getByRole("status")).toHaveText("41 personer i avdelningen")
 
   await page.getByRole("link", { name: /Anders Andersson/ }).click()
   await expect(page).toHaveTitle("Anders Andersson – Campfire")
+
+  // A name wider than a phone's title is still the page's whole title.
+  await page.goto("/participants/1300534")
+  await expect(page).toHaveTitle("Alexandra Westerberg-Johansson – Campfire")
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Alexandra Westerberg-Johansson" }),
+  ).toBeVisible()
 })
 
 test("browses the IST by patrol, never mixed with the unit of the same number", async ({
@@ -662,7 +696,7 @@ test("gives a management function the whole section, in the management's name", 
   await link.click()
 
   await expect(page.getByRole("heading", { level: 1, name: "Deltagare" })).toBeVisible()
-  await expect(page.getByRole("status")).toHaveText("60 personer i kontingenten")
+  await expect(page.getByRole("status")).toHaveText("61 personer i kontingenten")
 
   // The profile control names the management function rather than the management as a
   // whole, which is the one place a CMT member's line differs from a leader's.
@@ -674,7 +708,7 @@ test("offers the management the addresses but not the sheet", async ({ page }) =
   await page.goto("/participants")
   await signInAs(page, "Anna Almgren")
   // The menu is published from the rows the list holds, so it exists only once they do.
-  await expect(page.getByRole("status")).toHaveText("60 personer i kontingenten")
+  await expect(page.getByRole("status")).toHaveText("61 personer i kontingenten")
 
   await page.getByRole("button", { name: "Fler åtgärder" }).click()
   await expect(page.getByRole("menuitem")).toHaveCount(4)

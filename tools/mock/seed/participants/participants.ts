@@ -23,9 +23,11 @@ import type { Participant } from "../../src/types.ts"
  * Dahl, Leo Ström, Astrid Forsberg, and Hanna Hellström in unit 1 and Molly Sundqvist in
  * unit 2 said no to pictures of them being published, Ivar Forsberg and Karin Kron said
  * yes, and everybody else never answered – every IST among them, since Scoutnet does not
- * show them the question. Every answer is keyed by the form template's question key and
- * carries the label Scoutnet would export – "Ja", "Nej", the diet option texts, "1"–"5"
- * severities, and a list where the question takes several options.
+ * show them the question. Alexandra Westerberg-Johansson's name is wider than a phone's
+ * title, so a screen titled with it shows how a long name is cut or wrapped. Every answer
+ * is keyed by the form template's question key and carries the label Scoutnet would
+ * export – "Ja", "Nej", the diet option texts, "1"–"5" severities, and a list where the
+ * question takes several options.
  *
  * - The ledare and kontingentledning rows carry the sign-in personas' identities, so a
  *   signed-in persona exists in the list of participants and their roles are minted from
@@ -1794,6 +1796,27 @@ export const participants: readonly Participant[] = [
       nextOfKin1Phone: "070-746 15 17",
       nextOfKin1Relation: "Vårdnadshavare",
       additionalInfo: "Pappa följer med som IST, så vi vill gärna veta var han bor på lägret.",
+    },
+  },
+  {
+    id: "p-061",
+    firstName: "Alexandra",
+    lastName: "Westerberg-Johansson",
+    role: "deltagare",
+    unitNumber: 2,
+    memberNo: "1300534",
+    birthDate: "2012-10-03",
+    sex: "Kvinna",
+    memberGroup: "Fejkbo scoutkår",
+    city: "Sundbyberg",
+    email: "alexandra.westerberg-johansson@example.se",
+    formId: "deltagare_ist",
+    answers: {
+      travel: "Rundresa",
+      email: "alexandra.westerberg-johansson@example.se",
+      nextOfKin1Name: "Kristina Westerberg-Johansson",
+      nextOfKin1Phone: "070-218 40 63",
+      nextOfKin1Relation: "Vårdnadshavare",
     },
   },
   {
