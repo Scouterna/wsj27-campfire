@@ -169,6 +169,20 @@ describe("who sharing a case would let in", () => {
     expect(canBeSharedWith(opened, karin, undefined)).toBe(true)
     expect(canBeSharedWith({ ...opened, secrecyLevel: 5 }, helena, undefined)).toBe(true)
   })
+
+  it("never offers a unit support case to the three roles that see it already", () => {
+    const support: Case = { ...opened, type: "avdelningssupport" }
+    const cmt = { memberNo: "1200301", name: "Stina Ström", role: "kontingentledning" } as const
+
+    expect(canBeSharedWith(support, { ...cmt, funktion: "Avdelningssupport" }, undefined)).toBe(
+      false,
+    )
+    // Special support and the funktionsansvariga name no part of the function.
+    expect(canBeSharedWith(support, { ...cmt, funktion: "Support" }, undefined)).toBe(false)
+    expect(canBeSharedWith(support, { ...cmt, funktion: "Hälsosupport" }, undefined)).toBe(true)
+    expect(canBeSharedWith(support, karin, undefined)).toBe(true)
+    expect(canBeSharedWith(support, anders, undefined)).toBe(true)
+  })
 })
 
 describe("reading the units a case is about", () => {
@@ -237,6 +251,13 @@ describe("summing up who sees a case", () => {
   it("names the group a level 3 or 4 case reaches", () => {
     expect(seenBy(opened, "1200001", people)).toBe("Hela hälsoteamet")
     expect(seenBy({ ...opened, secrecyLevel: 4, type: "cmt" }, undefined, people)).toBe("Bara CMT")
+    const support: Case = { ...opened, type: "avdelningssupport" }
+    expect(seenBy(support, undefined, people)).toBe(
+      "Alla i Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+    )
+    expect(seenBy({ ...support, secrecyLevel: 4 }, undefined, people)).toBe(
+      "Bara Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+    )
     const unitCase: Case = { ...opened, type: "avdelning" }
     expect(seenBy(unitCase, "1100101", people, 1)).toBe("Alla ledare i avdelningen")
     expect(seenBy(unitCase, "1100201", people)).toBe("Alla ledare i avdelning 1")
