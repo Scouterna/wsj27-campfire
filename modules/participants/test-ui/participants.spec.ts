@@ -522,6 +522,32 @@ test("draws a food allergy ticked only as Övriga on the person's page", async (
   await expect(food).not.toContainText("Inga matallergier")
 })
 
+test("gives the health all-clear beside a declared diet", async ({ page }) => {
+  await page.goto("/")
+  await signInAs(page, "Lars Lindberg")
+  // Leo answered every health question no, beside a Hindu diet.
+  await page.goto("/participants/1300084")
+
+  await expect(card(page, "Hälsa")).toContainText("Inga hälsoanmärkningar")
+  await expect(card(page, "Kost och allergier")).toContainText("Hindu – inget nötkött")
+})
+
+test("gives the health all-clear beside unanswered diet and allergy questions", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await signInAs(page, "Anders Andersson")
+  // Axel answered every health question no, and left the diet and both allergy questions
+  // unanswered.
+  await page.goto("/participants/1300497")
+
+  await expect(card(page, "Hälsa")).toContainText("Inga hälsoanmärkningar")
+  const food = card(page, "Kost och allergier")
+  await expect(food).toContainText("Specialkost ej besvarad")
+  await expect(food).toContainText("Matallergi ej besvarad")
+  await expect(food).toContainText("Allergier utöver mat ej besvarade")
+})
+
 test("leaves the all-clear chips off a card that declares something", async ({ page }) => {
   await page.goto("/")
   await signInAs(page, "Anders Andersson")

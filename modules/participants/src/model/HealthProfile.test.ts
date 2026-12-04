@@ -55,12 +55,7 @@ describe("an unremarkable health profile", () => {
     expect(isUnremarkable(health())).toBe(true)
   })
 
-  it("stops being unremarkable when any optional part is present", () => {
-    expect(isUnremarkable(health({ diet: { sort: "vegan" } }))).toBe(false)
-    expect(
-      isUnremarkable(health({ foodAllergy: { severities: [{ allergen: "nuts", severity: 5 }] } })),
-    ).toBe(false)
-    expect(isUnremarkable(health({ otherAllergy: { details: "Pollen" } }))).toBe(false)
+  it("stops being unremarkable when any health fact is present", () => {
     expect(isUnremarkable(health({ medication: { details: "Levaxin" } }))).toBe(false)
     expect(isUnremarkable(health({ condition: { details: "Astma" } }))).toBe(false)
     expect(isUnremarkable(health({ equipment: { needs: ["cpapCharging"] } }))).toBe(false)
@@ -70,11 +65,21 @@ describe("an unremarkable health profile", () => {
   })
 
   it("stops being unremarkable on a yes with nothing written", () => {
-    expect(isUnremarkable(health({ foodAllergy: { hasOther: true, severities: [] } }))).toBe(false)
-    expect(isUnremarkable(health({ otherAllergy: {} }))).toBe(false)
     expect(isUnremarkable(health({ condition: {} }))).toBe(false)
     expect(isUnremarkable(health({ medication: {} }))).toBe(false)
     expect(isUnremarkable(health({ mind: { condition: {} } }))).toBe(false)
+  })
+
+  it("stays unremarkable beside a diet or an allergy", () => {
+    // The diet and the allergies render in their own card, so they never take the
+    // "Inga hälsoanmärkningar" chip away.
+    expect(isUnremarkable(health({ diet: { sort: "vegan" } }))).toBe(true)
+    expect(
+      isUnremarkable(health({ foodAllergy: { severities: [{ allergen: "nuts", severity: 5 }] } })),
+    ).toBe(true)
+    expect(isUnremarkable(health({ otherAllergy: { details: "Pollen" } }))).toBe(true)
+    expect(isUnremarkable(health({ foodAllergy: { hasOther: true, severities: [] } }))).toBe(true)
+    expect(isUnremarkable(health({ otherAllergy: {} }))).toBe(true)
   })
 
   it("stays unremarkable on an explicit no to food allergies", () => {
