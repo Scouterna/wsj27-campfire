@@ -35,14 +35,22 @@ function chipsOf(health: HealthProfile): readonly ReactElement[] {
   const chips: ReactElement[] = []
   if (health.diet !== undefined) {
     chips.push(
-      <Chip key="diet" tone="positive">
+      <Chip key="diet" tone="caution">
         {dietName(health.diet.sort)}
       </Chip>,
     )
   } else if (health.deniesDiet !== true) {
-    chips.push(<Chip key="diet">Specialkost ej besvarad</Chip>)
+    chips.push(
+      <Chip key="diet" tone="caution">
+        Specialkost ej besvarad
+      </Chip>,
+    )
   } else if (!isDeclared) {
-    chips.push(<Chip key="diet">Ingen specialkost</Chip>)
+    chips.push(
+      <Chip key="diet" tone="positive">
+        Ingen specialkost
+      </Chip>,
+    )
   }
   if (health.foodAllergy !== undefined && isBlankAllergy(health.foodAllergy)) {
     chips.push(
@@ -51,16 +59,32 @@ function chipsOf(health: HealthProfile): readonly ReactElement[] {
       </Chip>,
     )
   } else if (health.foodAllergy === undefined && health.deniesFoodAllergy !== true) {
-    chips.push(<Chip key="food">Matallergi ej besvarad</Chip>)
+    chips.push(
+      <Chip key="food" tone="caution">
+        Matallergi ej besvarad
+      </Chip>,
+    )
   } else if (health.foodAllergy === undefined && !isDeclared) {
-    chips.push(<Chip key="food">Inga matallergier</Chip>)
+    chips.push(
+      <Chip key="food" tone="positive">
+        Inga matallergier
+      </Chip>,
+    )
   }
   // The form's question on allergies that are not food, worded so it never reads as an
   // all-clear on food.
   if (health.otherAllergy === undefined && health.deniesOtherAllergy !== true) {
-    chips.push(<Chip key="other">Allergier utöver mat ej besvarade</Chip>)
+    chips.push(
+      <Chip key="other" tone="caution">
+        Allergier utöver mat ej besvarade
+      </Chip>,
+    )
   } else if (health.otherAllergy === undefined && !isDeclared) {
-    chips.push(<Chip key="other">Inga allergier utöver mat</Chip>)
+    chips.push(
+      <Chip key="other" tone="positive">
+        Inga allergier utöver mat
+      </Chip>,
+    )
   }
 
   return chips

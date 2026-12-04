@@ -49,12 +49,12 @@ export function HealthSection(props: HealthSectionProps): ReactElement | null {
       <div className="person-health">
         {isAllClear && (
           <div>
-            <Chip>Inga hälsoanmärkningar</Chip>
+            <Chip tone="positive">Inga hälsoanmärkningar</Chip>
           </div>
         )}
         {isUnanswered && (
           <div>
-            <Chip>Ej besvarad</Chip>
+            <Chip tone="caution">Ej besvarad</Chip>
           </div>
         )}
         {rows.length > 0 && <FieldList fields={rows} />}

@@ -18,8 +18,9 @@ type Story = StoryObj<typeof Chip>
 export const Badges: Story = {
   render: (): ReactElement => (
     <div className="chips">
-      <Chip>Inga matallergier</Chip>
-      <Chip tone="positive">Vegetarian</Chip>
+      <Chip>Bävern</Chip>
+      <Chip tone="positive">Inga matallergier</Chip>
+      <Chip tone="caution">Vegetarian</Chip>
       <Chip tone="warning">Simmar inte 200 m</Chip>
     </div>
   ),
