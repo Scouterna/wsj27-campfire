@@ -150,6 +150,23 @@ services:
       - web_polls_modules:/campfire/modules/polls/node_modules
       - web_mock_modules:/campfire/tools/mock/node_modules
 
+  # The journey spike, which has no service of its own yet, so the mock answers it here as
+  # it does locally. It reads Airtable with the token in the local environment's .env, and
+  # verifies sessions with the auth service's signing key. It runs on the modules the web
+  # container installs, sharing their volumes, so it waits for that install and starts
+  # again if the install is still linking when it first tries.
+  journey:
+    image: node:24-alpine
+    working_dir: /campfire/tools/mock
+    command: sh -c "until [ -e node_modules/hono ]; do sleep 2; done && node src/main.ts"
+    restart: on-failure
+    environment:
+      CAMPFIRE_SIGNING_KEY: ${CAMPFIRE_SIGNING_KEY:?start this with pnpm start:dev or pnpm start:prod}
+    volumes:
+      - ../../..:/campfire
+      - web_root_modules:/campfire/node_modules
+      - web_mock_modules:/campfire/tools/mock/node_modules
+
 volumes:
   db_data:
   project_persist:

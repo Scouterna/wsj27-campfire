@@ -6,6 +6,7 @@ import { authHealth, authRoutes } from "./auth/routes.ts"
 import { cmsRoutes } from "./cms/routes.ts"
 import { controlRoutes } from "./control/routes.ts"
 import { noCache, notFound } from "./fastapi.ts"
+import { journeyRoutes } from "./journey/routes.ts"
 import { generateSigningKey, type SigningKey } from "./keys.ts"
 import { decodeParticipantsList } from "./project/participants-list.ts"
 import { roleMapOf } from "./project/role-map.ts"
@@ -51,6 +52,7 @@ export function createApp(options: MockOptions = {}): Hono {
   app.route("/api/auth", authRoutes({ key, now, roles, scoutId }))
   app.route("/api/project", projectRoutes({ key, now, participantsList }))
   app.route("/services/cms", cmsRoutes(now))
+  app.route("/api/journey", journeyRoutes({ key, now }))
   app.route("/__mock__/scoutid", scoutIdRoutes(scoutId, roles))
   app.route("/__mock__", controlRoutes(scoutId, roles))
   app.notFound((context) => notFound(context))

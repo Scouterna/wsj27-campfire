@@ -34,6 +34,11 @@ const standIns = {
       <p className="story-filler">Resans nedräkning, från journey-modulen.</p>
     </Card>
   ),
+  "journey:today": (): ReactElement => (
+    <Card title="I dag">
+      <p className="story-filler">Avdelningens dag under resan, från journey-modulen.</p>
+    </Card>
+  ),
   "participants:unit": (): ReactElement => (
     <Card title="Min avdelning">
       <p className="story-filler">Ledarens avdelning, från participants-modulen.</p>

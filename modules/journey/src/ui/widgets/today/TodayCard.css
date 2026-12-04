@@ -1,0 +1,74 @@
+/* The today card – the day's items in order, each with its part of the day or its time,
+   tonight's bed last, and the newest update over them. */
+
+@layer component {
+  .today-list {
+    display: grid;
+    gap: var(--spacing-stack);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The icon, the when, and the what share columns across the rows, so the titles line up
+     however long a part of the day is. */
+  .today-row {
+    align-items: baseline;
+    display: grid;
+    gap: var(--spacing-inline);
+    grid-template-columns: auto 7.5em 1fr;
+  }
+
+  /* Held to the row's first line, so a title that wraps leaves the icon beside its start. */
+  .today-icon {
+    align-self: start;
+    color: var(--color-theme-ink);
+    display: inline-flex;
+  }
+
+  .today-when {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-footnote);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .today-what {
+    font-size: var(--font-size-body);
+  }
+
+  /* Tonight's bed closes the day, set apart from what happens in it. */
+  .today-row.is-tonight {
+    border-top: 1px solid color-mix(in srgb, var(--color-theme-ink) 12%, transparent);
+    padding-top: var(--spacing-stack);
+  }
+
+  .today-update {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--font-size-footnote);
+    gap: var(--spacing-inline);
+    margin: 0 0 var(--spacing-group);
+  }
+
+  /* The whole card is the way into the journey, held still like the countdown's. */
+  .today-link {
+    border-radius: var(--border-radius-surface);
+    color: inherit;
+    display: block;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-theme-bright);
+      outline-offset: 4px;
+    }
+  }
+
+  .today-chevron {
+    color: var(--color-ink-tertiary);
+    display: inline-flex;
+    margin-inline-start: var(--spacing-inline);
+    transform: scaleX(-1);
+    vertical-align: middle;
+  }
+}
