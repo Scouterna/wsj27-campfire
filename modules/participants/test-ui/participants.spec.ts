@@ -548,6 +548,32 @@ test("gives the health all-clear beside unanswered diet and allergy questions", 
   await expect(food).toContainText("Allergier utöver mat ej besvarade")
 })
 
+test("draws somebody who answered nothing as unanswered", async ({ page }) => {
+  await page.goto("/")
+  await signInAs(page, "Helena Hägg")
+  // Alfred answered none of the health, diet, or vaccination questions.
+  await page.goto("/participants/1300500")
+
+  await expect(card(page, "Hälsa")).toContainText("Ej besvarad")
+  const food = card(page, "Kost och allergier")
+  await expect(food).toContainText("Specialkost ej besvarad")
+  await expect(food).toContainText("Matallergi ej besvarad")
+  await expect(food).toContainText("Allergier utöver mat ej besvarade")
+  await expect(card(page, "Vaccinationer")).toBeVisible()
+})
+
+test("never reads an unanswered childhood program as a no", async ({ page }) => {
+  await page.goto("/")
+  await signInAs(page, "Helena Hägg")
+  // Ebba answered the health questions but not the one on the childhood program.
+  await page.goto("/participants/1300504")
+
+  const vaccinations = card(page, "Vaccinationer")
+  await expect(vaccinations).toContainText("Barnvaccinationsprogrammet")
+  await expect(vaccinations).not.toContainText("Nej: Barnvaccinationsprogrammet")
+  await expect(vaccinations.getByText("Ej besvarad")).toHaveCount(3)
+})
+
 test("leaves the all-clear chips off a card that declares something", async ({ page }) => {
   await page.goto("/")
   await signInAs(page, "Anders Andersson")

@@ -183,13 +183,15 @@ function toBooster(answers: Answers, gateKey: string, yearKey: string): Booster 
 }
 
 /**
- * The vaccination answers, which everybody gives and which always render.
+ * The vaccination answers, which always render, each unanswered where the question was.
  * @param answers The flattened answers.
  * @returns Every vaccination answer.
  */
 function toVaccinations(answers: Answers): Vaccinations {
+  const childhoodProgram = answer(answers, "childhoodVaccinationsComplete")
   return {
-    childhoodProgram: answer(answers, "childhoodVaccinationsComplete") === "Ja",
+    ...(childhoodProgram === "Ja" && { childhoodProgram: true }),
+    ...(childhoodProgram === "Nej" && { childhoodProgram: false }),
     diphtheria: toBooster(answers, "diphtheriaBoosterAsAdult", "diphtheriaBoosterYear"),
     tetanus: toBooster(answers, "tetanusBoosterAsAdult", "tetanusBoosterYear"),
   }

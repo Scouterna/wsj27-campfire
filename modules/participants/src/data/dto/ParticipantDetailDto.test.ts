@@ -266,10 +266,14 @@ describe("reading one person in full", () => {
     expect(person?.health).toBeUndefined()
   })
 
-  it("gives someone who answered nothing no profile, rather than an all-clear", () => {
+  it("gives someone who answered nothing an unanswered profile, rather than none", () => {
+    // The service sends forms_data empty, not absent, so this reader may read the answers
+    // and the screens say they went unanswered.
     const person = toParticipantDetail(record({ forms_data: {}, contact_info: {} }))
 
-    expect(person?.health).toBeUndefined()
+    expect(person?.health).toEqual({
+      vaccinations: { diphtheria: { kind: "unanswered" }, tetanus: { kind: "unanswered" } },
+    })
     expect(person?.notes).toEqual([])
   })
 
@@ -277,10 +281,20 @@ describe("reading one person in full", () => {
     const health = toParticipantDetail(allergies({ specialDiet: "Ingen specialkost" }))?.health
 
     expect(health?.vaccinations).toEqual({
-      childhoodProgram: false,
       diphtheria: { kind: "unanswered" },
       tetanus: { kind: "unanswered" },
     })
+  })
+
+  it("reads the childhood program as completed, not completed, or unanswered", () => {
+    const [yes, no, skipped] = ["Ja", "Nej", ""].map(
+      (answer) => healthOf({ childhoodVaccinationsComplete: answer })?.vaccinations,
+    )
+
+    expect(yes?.childhoodProgram).toBe(true)
+    expect(no?.childhoodProgram).toBe(false)
+    expect(skipped).toBeDefined()
+    expect(skipped?.childhoodProgram).toBeUndefined()
   })
 
   it("reads the travel package the service normalized", () => {

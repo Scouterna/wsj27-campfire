@@ -188,14 +188,15 @@ export type Booster =
   | { readonly kind: "unanswered" }
 
 /**
- * The vaccination answers everybody gives. Always present, unlike the rest of the
- * profile – the registration requires them, and they render in their own card.
+ * The vaccination answers. Always present, unlike the rest of the profile, because they
+ * render in their own card whatever was answered – an unanswered question included.
  */
 export interface Vaccinations {
   /**
-   * Whether the childhood program was completed.
+   * Whether the childhood program was completed. Absent where the question went
+   * unanswered, which is a third answer rather than a no.
    */
-  readonly childhoodProgram: boolean
+  readonly childhoodProgram?: boolean
   /**
    * The diphtheria booster as an adult.
    */
