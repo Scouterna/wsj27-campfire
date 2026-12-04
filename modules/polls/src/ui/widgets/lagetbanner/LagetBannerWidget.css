@@ -1,0 +1,79 @@
+/* The Läget banner: a white plate, as a card is, with the three answers as traffic lights,
+   the question and its deadline, and the way on – the whole plate one link. */
+
+@layer component {
+  .laget-banner {
+    align-items: center;
+    background: var(--color-sheet);
+    border-radius: var(--border-radius-surface);
+    color: var(--color-ink);
+    display: grid;
+    gap: var(--spacing-container);
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+
+    /* Inset at the sides as a row in a card is, at every width, so the question lines up
+       with the text of the rows in the cards under it. */
+    padding: var(--spacing-section) var(--spacing-container);
+    text-decoration: none;
+  }
+
+  .laget-banner:focus-visible {
+    outline: 2px solid var(--color-theme-ink);
+    outline-offset: 2px;
+  }
+
+  /* As wide as a row's tile, so the question lines up with the rows under it. */
+  .laget-banner-marks {
+    display: grid;
+    gap: 4px;
+    grid-template-columns: repeat(3, 1fr);
+    width: 44px;
+  }
+
+  .laget-banner-mark {
+    border-radius: 4px;
+    height: 28px;
+  }
+
+  .laget-banner-mark-green {
+    background: #4f8a5b;
+  }
+
+  .laget-banner-mark-yellow {
+    background: var(--color-tone-caution-mark);
+  }
+
+  .laget-banner-mark-red {
+    background: var(--color-tone-danger-mark);
+  }
+
+  /* The question and its deadline set as a row's name and detail are, so the banner reads
+     at the size of the polls listed under it. */
+  .laget-banner-text strong {
+    display: block;
+    font-weight: var(--font-weight-strong);
+  }
+
+  .laget-banner-text small {
+    color: var(--color-ink-secondary);
+    display: block;
+    font-size: var(--font-size-entry);
+    margin-top: 2px;
+  }
+
+  .laget-banner-go {
+    background: var(--color-theme-ink);
+    border-radius: var(--border-radius-round);
+    color: var(--color-theme-on-ink);
+    font-size: var(--font-size-entry);
+    font-weight: var(--font-weight-strong);
+    padding: 8px 16px;
+    transition: background 120ms ease;
+  }
+
+  @media (hover: hover) {
+    .laget-banner:hover .laget-banner-go {
+      background: color-mix(in srgb, var(--color-theme-ink) 85%, transparent);
+    }
+  }
+}

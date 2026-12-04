@@ -4,6 +4,7 @@ import { refuseOtherMethods } from "../fastapi.ts"
 import { requireAuthUser } from "./authentication.ts"
 import { caseRoutes } from "./cases.ts"
 import { participantRoutes, type ProjectDependencies } from "./participants.ts"
+import { pollRoutes } from "./polls.ts"
 
 /**
  * `GET /` – the service's health check, which takes no authentication.
@@ -16,7 +17,7 @@ export function projectHealth(context: Context): Response {
 
 /**
  * Builds `/api/project`: wsj27-project-api as it runs with a database – its health check, the
- * participant routes, the Scoutnet refresh, and the cases service.
+ * participant routes, the Scoutnet refresh, the cases service, and the polls.
  * @param dependencies The auth service's key, the clock, and the list of participants.
  * @returns The routes, ready to be mounted at `/api/project`.
  */
@@ -25,6 +26,7 @@ export function projectRoutes(dependencies: ProjectDependencies): Hono {
   router.get("/", (context) => projectHealth(context))
   router.route("/participants", participantRoutes(dependencies))
   router.route("/", caseRoutes(dependencies))
+  router.route("/", pollRoutes(dependencies))
   // Any signed-in caller may ask the service to fetch Scoutnet again. The seeded list of
   // participants is already everything there is, so the refetch does nothing but answer as the
   // service does.

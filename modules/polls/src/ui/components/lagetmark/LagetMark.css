@@ -1,0 +1,41 @@
+/* A unit's answer to Läget as a rounded square. The tones are the status tones, never the
+   unit colors, because what an answer means must not swing with the unit wearing it. The
+   design system has no positive mark, so grön is drawn here until it has one. */
+
+@layer component {
+  .laget-mark {
+    --laget-green: #4f8a5b;
+
+    background: var(--color-tone-empty);
+    border-radius: var(--border-radius-tag);
+    display: inline-block;
+    flex: none;
+    height: 18px;
+    width: 18px;
+  }
+
+  .laget-mark-choice {
+    border-radius: var(--border-radius-control);
+    height: 36px;
+    width: 36px;
+  }
+
+  /* As big as the tile or the initials that lead other rows, so the rows line up. */
+  .laget-mark-tile {
+    border-radius: var(--border-radius-control);
+    height: 44px;
+    width: 44px;
+  }
+
+  .laget-mark-green {
+    background: var(--laget-green);
+  }
+
+  .laget-mark-yellow {
+    background: var(--color-tone-caution-mark);
+  }
+
+  .laget-mark-red {
+    background: var(--color-tone-danger-mark);
+  }
+}

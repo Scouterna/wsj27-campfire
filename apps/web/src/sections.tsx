@@ -6,10 +6,12 @@ import {
 import { HandbookOffline } from "@scouterna/wsj27-campfire-handbook"
 import { materialSectionLabel } from "@scouterna/wsj27-campfire-material"
 import { participantsSectionLabel } from "@scouterna/wsj27-campfire-participants"
+import { pollsSectionLabel } from "@scouterna/wsj27-campfire-polls"
 import {
   BookIcon,
   ChatIcon,
   FolderIcon,
+  GaugeIcon,
   HomeIcon,
   ParticipantsIcon,
   SectionsProvider,
@@ -17,7 +19,7 @@ import {
   useRevealLookup,
   type AppPath,
 } from "@scouterna/wsj27-campfire-ui"
-import { hasAnyRole, useRoles, type Role } from "@scouterna/wsj27-campfire-utils"
+import { hasAnyRole, leaderUnit, useRoles, type Role } from "@scouterna/wsj27-campfire-utils"
 import { useCallback, type ReactElement, type ReactNode } from "react"
 
 /**
@@ -64,8 +66,8 @@ export interface Grants {
 
 /**
  * The sections, in menu order: home for everyone, the participants, material, and
- * handbook sections for a leader and for any management function, and the cases section
- * for whoever the cases service lets in.
+ * handbook sections for a leader and for any management function, the cases section
+ * for whoever the cases service lets in, and Läget for a unit's leaders and the management.
  */
 export const sections: readonly AppSection[] = [
   {
@@ -114,6 +116,15 @@ export const sections: readonly AppSection[] = [
     isGranted: ({ roles }) => hasAnyRole(roles, "leader", "cmt"),
     label: () => "Handbok",
     path: "/handbook",
+  },
+  {
+    icon: <GaugeIcon />,
+    iconName: "gauge",
+    id: "polls",
+    // A unit's leaders answer Läget, and the contingent management schedules the polls.
+    isGranted: ({ roles }) => leaderUnit(roles) !== undefined || hasAnyRole(roles, "cmt"),
+    label: () => pollsSectionLabel,
+    path: "/polls",
   },
 ]
 

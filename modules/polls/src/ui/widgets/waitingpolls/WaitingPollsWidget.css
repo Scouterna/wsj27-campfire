@@ -1,0 +1,15 @@
+/* The polls that wait for the leader, each row led by a round tile in the unit's wash, as
+   a person's initials lead theirs. */
+
+@layer component {
+  .waiting-polls-tile {
+    align-items: center;
+    background: var(--color-theme-wash);
+    border-radius: var(--border-radius-round);
+    color: var(--color-theme-ink);
+    display: flex;
+    height: 44px;
+    justify-content: center;
+    width: 44px;
+  }
+}

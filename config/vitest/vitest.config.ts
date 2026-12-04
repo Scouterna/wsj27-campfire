@@ -104,6 +104,14 @@ export default defineConfig({
       },
       {
         test: {
+          name: "polls",
+          root: "modules/polls",
+          environment: "node",
+          include: ["src/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
           name: "mock",
           root: "tools/mock",
           environment: "node",

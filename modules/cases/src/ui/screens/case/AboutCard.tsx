@@ -3,10 +3,11 @@ import { useId, useMemo, type ReactElement } from "react"
 
 import { scopeOf, unitOfCase, type Case } from "../../../model/Case"
 import { canBeAbout } from "../../../model/CaseType"
-import { nameOf, type People, type Person } from "../../../model/Person"
+import { nameOf, unitNumberOf, type People, type Person } from "../../../model/Person"
 import { PersonPicker } from "../../components/personpicker/PersonPicker"
 import { SubjectCard } from "../../components/subjectcard/SubjectCard"
 import { useSubjectSlot } from "../../subject-slot"
+import { useUnitSlot } from "../../unit-slot"
 import { useOwnUnit } from "../../use-people"
 import { focusOnOpen } from "./focus-on-open"
 
@@ -126,11 +127,13 @@ export function AboutCard(props: AboutCardProps): ReactElement {
   // several can be.
   const canRemove = props.canChange && about.length > 1
   const slot = useSubjectSlot()
+  const unitSlot = useUnitSlot()
 
   return (
     <div aria-label="Gäller" className="about-cards" role="region">
       {about.map((memberNo) => {
         const name = nameOf(people, memberNo)
+        const personUnit = unitNumberOf(people?.get(memberNo))
         return (
           <SubjectCard
             about={people?.get(memberNo)}
@@ -150,11 +153,18 @@ export function AboutCard(props: AboutCardProps): ReactElement {
             key={memberNo}
             label={name}
             name={name}
+            under={personUnit === undefined ? undefined : unitSlot(personUnit)}
           />
         )
       })}
       {about.length === 0 && unit !== undefined && (
-        <SubjectCard about={undefined} label={unitTitle} name={unitTitle} unitNumber={unit} />
+        <SubjectCard
+          about={undefined}
+          label={unitTitle}
+          name={unitTitle}
+          under={unitSlot(unit)}
+          unitNumber={unit}
+        />
       )}
       {about.length === 0 && unit === undefined && (
         <SubjectCard about={undefined} label="Ingen person angiven" name="Ingen person angiven" />

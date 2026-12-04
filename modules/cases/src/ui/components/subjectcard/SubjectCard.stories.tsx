@@ -55,6 +55,14 @@ export const WithEnd: Story = {
 }
 
 /**
+ * With another module's piece about their unit under where they belong, as a case draws the
+ * unit's latest Läget.
+ */
+export const WithUnder: Story = {
+  args: { under: <small>Avdelningens läge</small> },
+}
+
+/**
  * Both ends at once: the piece, and the way to take them off.
  */
 export const WithEndAndAction: Story = {

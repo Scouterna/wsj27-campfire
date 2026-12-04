@@ -14,12 +14,8 @@ import { HomeScreen } from "@scouterna/wsj27-campfire-home"
 import { host, sendToShell } from "@scouterna/wsj27-campfire-host"
 import { journeyWidgets } from "@scouterna/wsj27-campfire-journey"
 import { materialRoutes } from "@scouterna/wsj27-campfire-material"
-import {
-  participantsRoutes,
-  participantsWidgets,
-  ViewerProvider,
-  type Viewer,
-} from "@scouterna/wsj27-campfire-participants"
+import { participantsRoutes, participantsWidgets } from "@scouterna/wsj27-campfire-participants"
+import { pollsRoutes, pollsWidgets } from "@scouterna/wsj27-campfire-polls"
 import {
   Button,
   Card,
@@ -63,7 +59,6 @@ import {
 } from "@scouterna/wsj27-campfire-ui"
 import {
   hasAnyRole,
-  leaderUnit,
   RolesProvider,
   UserProvider,
   type Role,
@@ -117,7 +112,12 @@ declare module "@scouterna/wsj27-campfire-ui" {
  * Every widget a screen can place by id, gathered from the modules that fill them.
  * The placing screen names an id and never learns which module drew it (ADR 016).
  */
-const widgets = { ...casesWidgets, ...journeyWidgets, ...participantsWidgets } satisfies Widgets
+const widgets = {
+  ...casesWidgets,
+  ...journeyWidgets,
+  ...participantsWidgets,
+  ...pollsWidgets,
+} satisfies Widgets
 
 /**
  * Every screen this build answers at, gathered from the modules and wrapped in the
@@ -131,6 +131,7 @@ const screens = guardScreens({
   ...handbookRoutes,
   ...materialRoutes,
   ...participantsRoutes,
+  ...pollsRoutes,
 } satisfies Routes)
 
 /**
@@ -303,24 +304,6 @@ function themeFor(user: User): Theme {
 }
 
 /**
- * Who is reading the list of participants, distilled from the signed-in identity. The
- * participants service has no "give me what I may see" endpoint, so the module is handed
- * the scope to ask within: a leader's own unit, the contingent management's everyone,
- * and whether health answers are theirs to read beyond that unit.
- * @param user The signed-in person.
- * @returns The viewer the participants module reads as.
- */
-function viewerFor(user: User): Viewer {
-  const unitNumber = leaderUnit(user.roles)
-  return {
-    memberNo: user.memberNo,
-    readsEveryone: hasAnyRole(user.roles, "cmt"),
-    readsHealth: hasAnyRole(user.roles, "health", "healthGrant"),
-    ...(unitNumber !== undefined && { unitNumber }),
-  }
-}
-
-/**
  * Everything a signed-in session shows, mounted once at the gate because there is
  * exactly one session. The tier branch is a constant computed before the first render,
  * so chrome belonging to the other tier is never briefly visible.
@@ -361,25 +344,23 @@ function SignedInChrome(props: SignedInProps): ReactElement {
             application's, and the round trip the authentication module's. */}
           <SignOutProvider onSignOut={leave}>
             <QueryClientProvider client={queryClient}>
-              <ViewerProvider viewer={viewerFor(props.user)}>
-                {/* The design system's curtains, hung once over the chrome and the
+              {/* The design system's curtains, hung once over the chrome and the
                 screens alike – each closed until its moment, opening live for
                 everything under it. A new reveal is another catalog entry, not
                 another mechanism. */}
-                <RevealProvider reveals={reveals}>
-                  <SectionGrants>
-                    <ModuleSeams>
-                      <WidgetsProvider widgets={widgets}>
-                        {host.tier === "shell" ? (
-                          <ShellChrome user={props.user}>{props.children}</ShellChrome>
-                        ) : (
-                          <BrowserChrome user={props.user}>{props.children}</BrowserChrome>
-                        )}
-                      </WidgetsProvider>
-                    </ModuleSeams>
-                  </SectionGrants>
-                </RevealProvider>
-              </ViewerProvider>
+              <RevealProvider reveals={reveals}>
+                <SectionGrants>
+                  <ModuleSeams>
+                    <WidgetsProvider widgets={widgets}>
+                      {host.tier === "shell" ? (
+                        <ShellChrome user={props.user}>{props.children}</ShellChrome>
+                      ) : (
+                        <BrowserChrome user={props.user}>{props.children}</BrowserChrome>
+                      )}
+                    </WidgetsProvider>
+                  </ModuleSeams>
+                </SectionGrants>
+              </RevealProvider>
             </QueryClientProvider>
           </SignOutProvider>
         </UserProvider>

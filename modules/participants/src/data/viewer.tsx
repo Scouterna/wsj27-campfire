@@ -1,4 +1,5 @@
-import { createContext, useContext, type ReactElement, type ReactNode } from "react"
+import { hasAnyRole, leaderUnit, useUser, type User } from "@scouterna/wsj27-campfire-utils"
+import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react"
 
 /**
  * Who is reading the list of participants, as the participants service's gates see them.
@@ -32,7 +33,24 @@ export interface Viewer {
  */
 const nobody: Viewer = { memberNo: "", readsEveryone: false, readsHealth: false }
 
-const ViewerContext = createContext<Viewer>(nobody)
+/**
+ * Who is reading, distilled from the signed-in identity: a leader's own unit, the contingent
+ * management's everyone, and whether health answers are theirs to read beyond that unit.
+ * @param user The signed-in person.
+ * @returns The viewer.
+ */
+function viewerOf(user: User): Viewer {
+  const unitNumber = leaderUnit(user.roles)
+  return {
+    memberNo: user.memberNo,
+    readsEveryone: hasAnyRole(user.roles, "cmt"),
+    readsHealth: hasAnyRole(user.roles, "health", "healthGrant"),
+    ...(unitNumber !== undefined && { unitNumber }),
+  }
+}
+
+// Undefined outside a provider, which leaves the viewer to the signed-in person.
+const ViewerContext = createContext<Viewer | undefined>(undefined)
 
 /**
  * The viewer to hold, and the subtree that reads as them.
@@ -50,9 +68,8 @@ export interface ViewerProviderProps {
 }
 
 /**
- * Puts the viewer where this module's hooks can read it. Mounted once by the
- * application's composition root, inside the session gate – there is exactly one viewer
- * per session, which is what lets the query keys stay constant.
+ * Puts a viewer of its own where this module's hooks read it, in place of the signed-in
+ * person – for a story, which has nobody signed in.
  * @param props The viewer, and the subtree that reads as them.
  * @returns The subtree, with the viewer in scope.
  */
@@ -61,10 +78,15 @@ export function ViewerProvider(props: ViewerProviderProps): ReactElement {
 }
 
 /**
- * The viewer the nearest provider holds, or nobody outside one – a hook rendered before
- * sign-in resolves must read as "ask nothing" rather than throw.
+ * The viewer the nearest provider holds, or else the signed-in person, or nobody before
+ * sign-in resolves – a hook rendered then must read as "ask nothing" rather than throw.
+ * There is exactly one signed-in person per session, which is what lets the query keys
+ * stay constant.
  * @returns Who is reading.
  */
 export function useViewer(): Viewer {
-  return useContext(ViewerContext)
+  const held = useContext(ViewerContext)
+  const user = useUser()
+  const signedIn = useMemo(() => (user === undefined ? nobody : viewerOf(user)), [user])
+  return held ?? signedIn
 }

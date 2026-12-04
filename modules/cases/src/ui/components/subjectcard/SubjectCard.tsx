@@ -30,6 +30,10 @@ export interface SubjectCardProps {
    */
   readonly isBusy?: boolean | undefined
   /**
+   * What sits under where they belong, for another module's piece about their unit.
+   */
+  readonly under?: ReactNode
+  /**
    * What the card is called for assistive technology. "Gäller" when left out.
    */
   readonly label?: string | undefined
@@ -73,6 +77,7 @@ export function SubjectCard(props: SubjectCardProps): ReactElement {
       <div className="subject-card-text">
         <strong>{props.name}</strong>
         {placing !== undefined && <small>{placing}</small>}
+        {props.under === undefined ? null : <div className="subject-card-under">{props.under}</div>}
       </div>
       {props.end === undefined ? null : <div className="subject-card-end">{props.end}</div>}
       {action !== undefined && (

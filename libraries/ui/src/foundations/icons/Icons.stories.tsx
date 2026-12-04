@@ -10,6 +10,7 @@ import { CloseIcon } from "./set/CloseIcon"
 import { CopyIcon } from "./set/CopyIcon"
 import { DownloadIcon } from "./set/DownloadIcon"
 import { FolderIcon } from "./set/FolderIcon"
+import { GaugeIcon } from "./set/GaugeIcon"
 import { GenderFemaleIcon } from "./set/GenderFemaleIcon"
 import { GenderMaleIcon } from "./set/GenderMaleIcon"
 import { GenderOtherIcon } from "./set/GenderOtherIcon"
@@ -50,6 +51,7 @@ const icons: readonly (readonly [string, (props: IconProps) => ReactElement])[] 
   ["Copy", CopyIcon],
   ["Download", DownloadIcon],
   ["Folder", FolderIcon],
+  ["Gauge", GaugeIcon],
   ["Gender female", GenderFemaleIcon],
   ["Gender male", GenderMaleIcon],
   ["Gender other", GenderOtherIcon],

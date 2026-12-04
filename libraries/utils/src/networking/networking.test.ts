@@ -164,6 +164,14 @@ describe("sending a service JSON", () => {
     expect(calls).toEqual([["/api/project/cases/7/close", { method: "POST" }]])
   })
 
+  it("returns nothing for an answer with no content", async () => {
+    vi.stubGlobal("fetch", () => Promise.resolve(new Response(undefined, { status: 204 })))
+
+    const body = await fetch<unknown>("/api/project/polls/7", { method: "DELETE" })
+
+    expect(body).toBeUndefined()
+  })
+
   it("returns the answer to what it sent", async () => {
     vi.stubGlobal("fetch", () => Promise.resolve(Response.json({ id: 7 }, { status: 201 })))
 

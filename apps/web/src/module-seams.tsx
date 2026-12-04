@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react"
 
 import { CaseCare } from "./case-care"
+import { CaseLaget } from "./case-laget"
 import { ParticipantMenus } from "./participant-menus"
 import { PicturesWithheld } from "./withheld-pictures"
 
@@ -24,7 +25,9 @@ export function ModuleSeams(props: ModuleSeamsProps): ReactElement {
   return (
     <ParticipantMenus>
       <CaseCare>
-        <PicturesWithheld>{props.children}</PicturesWithheld>
+        <CaseLaget>
+          <PicturesWithheld>{props.children}</PicturesWithheld>
+        </CaseLaget>
       </CaseCare>
     </ParticipantMenus>
   )

@@ -1,0 +1,111 @@
+/* The unit's Läget: today, the strip of the last two weeks, the earlier answers, and the
+   other questions. */
+
+@layer screen {
+  .laget-status {
+    align-items: center;
+    color: var(--color-ink-secondary);
+    display: flex;
+    font-size: var(--font-size-entry);
+    gap: var(--spacing-stack);
+  }
+
+  /* A comment under the row's detail, in the page's ink, because it is what the leader
+     wrote rather than a fact about the answer. */
+  .laget-comment {
+    display: block;
+    font-size: var(--font-size-entry);
+    margin-top: 4px;
+    text-wrap: pretty;
+  }
+
+  /* A row's control takes its own width, as the new-case form's buttons do. */
+  .laget-action .button {
+    width: auto;
+  }
+
+  /* One column per day, as many as there are, each a square over its weekday and date. */
+  .laget-strip {
+    display: grid;
+    gap: 4px;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .laget-strip-day {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .laget-strip-square {
+    aspect-ratio: 1;
+    background: var(--color-tone-empty);
+    border-radius: 6px;
+    margin-bottom: 4px;
+    width: 100%;
+  }
+
+  .laget-strip-green {
+    background: #4f8a5b;
+  }
+
+  .laget-strip-yellow {
+    background: var(--color-tone-caution-mark);
+  }
+
+  .laget-strip-red {
+    background: var(--color-tone-danger-mark);
+  }
+
+  /* Today is ringed, so the strip reads from the end the leader is standing at. */
+  .laget-strip-today .laget-strip-square {
+    outline: 2px solid var(--color-theme-ink);
+    outline-offset: 2px;
+  }
+
+  .laget-strip-letter,
+  .laget-strip-number {
+    color: var(--color-ink-tertiary);
+    font-size: var(--font-size-footnote);
+    line-height: 1;
+  }
+
+  .laget-strip-number {
+    color: var(--color-ink-secondary);
+    font-weight: var(--font-weight-strong);
+  }
+
+  .laget-counts {
+    color: var(--color-ink-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--font-size-entry);
+    gap: var(--spacing-stack) var(--spacing-group);
+    margin: var(--spacing-group) 0 0;
+  }
+
+  .laget-count {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .laget-count .laget-mark {
+    height: 12px;
+    width: 12px;
+  }
+
+  /* The other questions' rows lead with the round tile the start screen's rows wear. */
+  .laget-other-tile {
+    align-items: center;
+    background: var(--color-theme-wash);
+    border-radius: var(--border-radius-round);
+    color: var(--color-theme-ink);
+    display: flex;
+    height: 44px;
+    justify-content: center;
+    width: 44px;
+  }
+}
