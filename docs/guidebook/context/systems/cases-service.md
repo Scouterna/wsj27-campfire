@@ -21,7 +21,7 @@ There is no read for one case, so Campfire finds a case in the list. Every read 
 
 Three things decide who reaches a case, and the service enforces all of them:
 
-- **Its type**, each with the role it needs – a health case the health team's role, a management case any role in the contingent management team, and a unit's case a leader of that unit. A person whose roles give no type at all is refused every case route.
+- **Its type**, each with the role it needs – a health case the health team's role, a unit support case unit support's, special support's, or that of the funktionsansvariga for Support, a management case any role in the contingent management team, and a unit's case a leader of that unit. A person whose roles give no type at all is refused every case route.
 - **Its secrecy level**, fixed when it is opened – at the default, everyone the type's role reaches and anyone it is shared with; one level up, the role alone, and it can never be shared; at the top, its creator alone and anyone they share it with.
 - **Its extra-access list**, the named people it is shared with, who may do what a role holder may except share it further.
 

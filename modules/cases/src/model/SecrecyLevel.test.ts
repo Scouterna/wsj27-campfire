@@ -18,6 +18,24 @@ describe("offering a level", () => {
     )
   })
 
+  it("words unit support's levels as its own", () => {
+    const support = { type: "avdelningssupport" }
+
+    expect(levelChoice(3, support)).toEqual({
+      description:
+        "Alla i Avdelningssupport, Specialsupport och funktionsansvariga för Support ser ärendet. Du kan också dela det med enskilda ledare och personer i CMT.",
+      title: "Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+    })
+    expect(levelChoice(4, support)).toEqual({
+      description:
+        "Alla i Avdelningssupport, Specialsupport och funktionsansvariga för Support ser ärendet, men det kan aldrig delas med någon annan.",
+      title: "Bara Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+    })
+    expect(noteAudience(4, 3, support)).toBe(
+      "Bara Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+    )
+  })
+
   it("names who sees the case at each level, for the case's own group", () => {
     const unit = { type: "avdelning", unitNumber: 7 } as const
 

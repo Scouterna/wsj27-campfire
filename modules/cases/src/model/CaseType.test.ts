@@ -14,6 +14,7 @@ import {
 describe("naming a scope", () => {
   it("names each type, and a unit's case by its unit", () => {
     expect(scopeName({ type: "hälsa" })).toBe("Hälsa")
+    expect(scopeName({ type: "avdelningssupport" })).toBe("Avdelningssupport")
     expect(scopeName({ type: "cmt" })).toBe("CMT")
     expect(scopeName({ type: "avdelning", unitNumber: 7 })).toBe("Avdelning 7")
   })
@@ -38,6 +39,17 @@ describe("naming a scope", () => {
     expect(holdersOf(safety)).toBe("gruppen Säkerhet")
     expect(allHoldersOf(safety)).toBe("hela gruppen Säkerhet")
   })
+
+  it("names unit support's people by each of the roles that see its cases", () => {
+    const support = { type: "avdelningssupport" }
+
+    expect(holdersOf(support)).toBe(
+      "Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+    )
+    expect(allHoldersOf(support)).toBe(
+      "alla i Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+    )
+  })
 })
 
 describe("reading a type", () => {
@@ -49,12 +61,9 @@ describe("reading a type", () => {
   })
 
   it("offers the known types in their own order, and any other after them as given", () => {
-    expect(inFormOrder(["cmt", "säkerhet", "hälsa", "logistik", "cmt"])).toEqual([
-      "hälsa",
-      "cmt",
-      "säkerhet",
-      "logistik",
-    ])
+    expect(
+      inFormOrder(["cmt", "säkerhet", "avdelningssupport", "hälsa", "logistik", "cmt"]),
+    ).toEqual(["hälsa", "avdelningssupport", "cmt", "säkerhet", "logistik"])
   })
 })
 

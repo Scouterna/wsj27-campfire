@@ -141,6 +141,42 @@ const profiles: ReadonlyMap<string, CaseTypeProfile> = new Map<string, CaseTypeP
     },
   ],
   [
+    "avdelningssupport",
+    {
+      // Unit support, special support, and the funktionsansvariga for Support hold the
+      // role. The last two name none of the function's parts, so the list of participants
+      // places them in Support itself. The words name all three, because "Support" alone
+      // would read as the whole function, IST support and health support included.
+      holdsRole: (person) => {
+        if (person.role !== "kontingentledning") {
+          return false
+        }
+        return person.funktion === undefined
+          ? undefined
+          : person.funktion === "Avdelningssupport" || person.funktion === "Support"
+      },
+      isUnitBound: false,
+      levels: [3, 4, 5],
+      sharesWith: { open: leadersAndCmt, private: leadersAndCmt },
+      words: () => ({
+        described: new Map<SecrecyLevel, string>([
+          [
+            3,
+            "Alla i Avdelningssupport, Specialsupport och funktionsansvariga för Support ser ärendet. Du kan också dela det med enskilda ledare och personer i CMT.",
+          ],
+          [
+            4,
+            "Alla i Avdelningssupport, Specialsupport och funktionsansvariga för Support ser ärendet, men det kan aldrig delas med någon annan.",
+          ],
+          [5, privateToCreator],
+        ]),
+        everyone: "alla i Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+        group: "Avdelningssupport, Specialsupport och funktionsansvariga för Support",
+        name: "Avdelningssupport",
+      }),
+    },
+  ],
+  [
     "avdelning",
     {
       isUnitBound: true,
