@@ -57,6 +57,11 @@
     transition: none;
   }
 
+  .chip-caution {
+    background: var(--color-tone-caution-wash);
+    color: var(--color-tone-caution-ink);
+  }
+
   .chip-positive {
     background: var(--color-tone-positive-wash);
     color: var(--color-tone-positive-ink);
