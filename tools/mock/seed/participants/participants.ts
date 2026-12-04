@@ -16,16 +16,16 @@ import type { Participant } from "../../src/types.ts"
  * place it. Edvin Malm registered as Annat, as did Hedda Wik and Wilma Falk in unit 2 – one
  * in a patrol and one not – and Scoutnet knows none for Otto Lind. Ines Roos in unit 2
  * ticked only Övriga among the food allergens and described it in words, and Örjan Kask in
- * unit 2 wrote only to the contingent management. Unit 2 is half divided into patrols – two
- * of them named and filled with scouts, and the rest of its scouts in none – and unit 1 is
- * not divided at all. No leader has a Patrull answer. Ester Dahl, Leo Ström, Astrid
- * Forsberg, and Hanna Hellström in unit 1 and Molly Sundqvist in unit 2 said no to
- * pictures of them being published, Ivar Forsberg and Karin Kron said yes, and everybody
- * else never answered – every IST among them, since Scoutnet does not show them the
- * question. Every answer is keyed by the form
- * template's question key and carries the label Scoutnet would export – "Ja", "Nej", the
- * diet option texts, "1"–"5" severities, and a list where the question takes several
- * options.
+ * unit 2 wrote only to the contingent management. Axel Lind in unit 2 answered every health
+ * question no and left the diet and both allergy questions unanswered. Unit 2 is half
+ * divided into patrols – two of them named and filled with scouts, and the rest of its
+ * scouts in none – and unit 1 is not divided at all. No leader has a Patrull answer. Ester
+ * Dahl, Leo Ström, Astrid Forsberg, and Hanna Hellström in unit 1 and Molly Sundqvist in
+ * unit 2 said no to pictures of them being published, Ivar Forsberg and Karin Kron said
+ * yes, and everybody else never answered – every IST among them, since Scoutnet does not
+ * show them the question. Every answer is keyed by the form template's question key and
+ * carries the label Scoutnet would export – "Ja", "Nej", the diet option texts, "1"–"5"
+ * severities, and a list where the question takes several options.
  *
  * - The ledare and kontingentledning rows carry the sign-in personas' identities, so a
  *   signed-in persona exists in the list of participants and their roles are minted from
@@ -606,9 +606,6 @@ export const participants: readonly Participant[] = [
       nextOfKin1Name: "Jörgen Lind",
       nextOfKin1Phone: "070-594 97 81",
       nextOfKin1Relation: "Vårdnadshavare",
-      specialDiet: "Ingen specialkost",
-      hasFoodAllergy: "Nej",
-      hasOtherAllergy: "Nej",
       childhoodVaccinationsComplete: "Ja",
       usesPrescriptionMedication: "Nej",
       hasMedicalCondition: "Nej",

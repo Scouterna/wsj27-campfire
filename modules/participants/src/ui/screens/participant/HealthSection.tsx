@@ -26,10 +26,10 @@ export interface HealthSectionProps {
 }
 
 /**
- * Hälsa: the all-clear chip where the questions were answered and the profile says nothing,
- * a chip saying so where they were not, the declared facts as rows otherwise, and the
- * catch-all notes as callouts either way. Nothing at all where there is nothing to draw,
- * which is also what a reader sees where the answers are not theirs.
+ * Hälsa: the all-clear chip where the questions were answered and nothing about their
+ * health was declared, a chip saying so where they were not, the declared facts as rows
+ * otherwise, and the catch-all notes as callouts either way. Nothing at all where there is
+ * nothing to draw, which is also what a reader sees where the answers are not theirs.
  * @param props The health profile, and what the person wrote in the catch-all questions.
  * @returns The card, or nothing.
  */
