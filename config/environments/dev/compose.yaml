@@ -147,6 +147,7 @@ services:
       - web_journey_modules:/campfire/modules/journey/node_modules
       - web_material_modules:/campfire/modules/material/node_modules
       - web_participants_modules:/campfire/modules/participants/node_modules
+      - web_polls_modules:/campfire/modules/polls/node_modules
       - web_mock_modules:/campfire/tools/mock/node_modules
 
 volumes:
@@ -164,4 +165,5 @@ volumes:
   web_journey_modules:
   web_material_modules:
   web_participants_modules:
+  web_polls_modules:
   web_mock_modules:

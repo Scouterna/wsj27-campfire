@@ -1,0 +1,28 @@
+/* The contingent management's polls, each row led by a round tile in the
+   unit's wash, as the polls that wait for a leader are. */
+
+@layer screen {
+  .polls-tile {
+    align-items: center;
+    background: var(--color-theme-wash);
+    border-radius: var(--border-radius-round);
+    color: var(--color-theme-ink);
+    display: flex;
+    height: 44px;
+    justify-content: center;
+    width: 44px;
+  }
+
+  .polls-status {
+    align-items: center;
+    color: var(--color-ink-secondary);
+    display: flex;
+    gap: var(--spacing-stack);
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .polls-status .button {
+    width: auto;
+  }
+}

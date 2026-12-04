@@ -17,6 +17,7 @@
     "@scouterna/wsj27-campfire-journey": "workspace:*",
     "@scouterna/wsj27-campfire-material": "workspace:*",
     "@scouterna/wsj27-campfire-participants": "workspace:*",
+    "@scouterna/wsj27-campfire-polls": "workspace:*",
     "@scouterna/wsj27-campfire-ui": "workspace:*",
     "@scouterna/wsj27-campfire-utils": "workspace:*",
     "@tanstack/query-persist-client-core": "5.102.8",

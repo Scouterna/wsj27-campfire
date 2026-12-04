@@ -37,6 +37,7 @@ COPY modules/home/package.json modules/home/
 COPY modules/journey/package.json modules/journey/
 COPY modules/material/package.json modules/material/
 COPY modules/participants/package.json modules/participants/
+COPY modules/polls/package.json modules/polls/
 COPY tools/mock/package.json tools/mock/
 RUN pnpm install --frozen-lockfile
 

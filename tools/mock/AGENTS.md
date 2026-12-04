@@ -47,6 +47,7 @@ tools/mock/
 | `src/project/authentication.ts`, `participants.ts`, `role-map.ts`                                                          | `wsj27-project-api`: `authenctication.py`, `participants.py`, and the route in `roles.py` |
 | `src/project/roles.ts`, `participants-list.ts`                                                                             | `wsj27-project-api`: the minting in `roles.py`, and `scoutnet_forms.py`                   |
 | `src/project/cases.ts`, `case-access.ts`, `case-attachments.ts`, `case-dependencies.ts`, `case-people.ts`, `case-store.ts` | `wsj27-project-api`: `case.py`                                                            |
+| `src/project/polls.ts`, `poll-models.ts`, `poll-store.ts`                                                                  | `wsj27-project-api`: `poll.py`                                                            |
 | `src/settings.ts`                                                                                                          | The auth service's environment in `config/environments/dev/compose.yaml`                  |
 | `seed/participants/forms.ts`                                                                                               | `wsj27-project-api`: `src/app/forms_template.json`, copied whole                          |
 | `static/refresh.js`                                                                                                        | `wsj27-auth-api`: `static/refresh.js`, copied verbatim                                    |

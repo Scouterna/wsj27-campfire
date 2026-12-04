@@ -37,7 +37,7 @@ export type Route = (context: Context) => Promise<Response>
 /**
  * Where the service fails past its own checks, which Starlette answers with a bare 500.
  */
-class ServiceFailure extends Error {}
+export class ServiceFailure extends Error {}
 
 const int64 = 2n ** 63n
 
@@ -55,9 +55,13 @@ export function storable(...values: readonly unknown[]): void {
   }
 }
 
-// `AuthUser.user_id`, which is Python's `int(member_no)` and fails the request when the token's
-// member number is not a number.
-function userId(user: AuthUser): bigint {
+/**
+ * `AuthUser.user_id`, which is Python's `int(member_no)` and fails the request when the token's
+ * member number is not a number.
+ * @param user The verified caller.
+ * @returns The member number as an integer.
+ */
+export function userId(user: AuthUser): bigint {
   const digits = /^[+-]?\d+(?:_\d+)*$/u.exec(user.memberNo.trim())?.[0]
   if (digits === undefined) {
     throw new ServiceFailure("not a member number")

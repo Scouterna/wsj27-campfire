@@ -5,7 +5,7 @@ import {
   useSectionLookup,
   Widget,
 } from "@scouterna/wsj27-campfire-ui"
-import { leaderUnit, useRoles } from "@scouterna/wsj27-campfire-utils"
+import { hasAnyRole, leaderUnit, useRoles } from "@scouterna/wsj27-campfire-utils"
 import type { ReactElement } from "react"
 
 import { messages } from "../../../model/messages"
@@ -24,8 +24,11 @@ import { RevealWidget } from "../../widgets/reveal/RevealWidget"
  * because the welcome says what the reader can do here and none of that is true before
  * the curtain opens.
  *
- * The countdown leads, under the messages, as the one thing everyone shares. Whoever
- * follows cases up finds their own and the latest ones that wait for someone under it.
+ * The countdown leads, under the messages, as the one thing everyone shares. A leader finds
+ * what waits for their answer under it – today's Läget first, then the other polls – because
+ * answering takes a minute and the contingent is waiting on it. The contingent management
+ * finds every unit's Läget there instead. Whoever follows cases up finds their own and the
+ * latest ones that wait for someone under that.
  *
  * The title is a static välkommen on purpose – no name, because names run long, and no
  * clock.
@@ -36,6 +39,7 @@ export function HomeScreen(): ReactElement {
   const isUnitsRevealed = useIsRevealed(unitsReveal.id)
   const roles = useRoles()
   const isLeader = leaderUnit(roles) !== undefined
+  const isCmt = hasAnyRole(roles, "cmt")
   // The cases' cards go to whoever has the section, which the cases service decides.
   const hasCases = useSectionLookup()("cases")
 
@@ -45,6 +49,9 @@ export function HomeScreen(): ReactElement {
       <RevealWidget reveal={unitsReveal} />
       {isUnitsRevealed && <MessagesWidget messages={messages} roles={roles} />}
       {isUnitsRevealed && <Widget id="journey:countdown" />}
+      {isUnitsRevealed && isLeader && <Widget id="polls:laget" />}
+      {isUnitsRevealed && isLeader && <Widget id="polls:waiting" />}
+      {isUnitsRevealed && isCmt && <Widget id="polls:overview" />}
       {isUnitsRevealed && hasCases && <Widget id="cases:mine" />}
       {isUnitsRevealed && hasCases && <Widget id="cases:waiting" />}
       {isUnitsRevealed && isLeader && <Widget id="participants:unit" />}

@@ -1,0 +1,166 @@
+/* The contingent's Läget: the counts, a square per unit, the legend, and the units that need
+   help today. */
+
+@layer component {
+  .laget-overview-fold {
+    background: none;
+    border: none;
+    color: var(--color-theme-ink);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: var(--font-size-entry);
+    font-weight: var(--font-weight-strong);
+    padding: 4px 0;
+  }
+
+  .laget-overview-fold:focus-visible {
+    outline: 2px solid var(--color-theme-ink);
+    outline-offset: 2px;
+  }
+
+  /* The day in four figures, the units with no answer set apart at the far end. */
+  .laget-overview-counts {
+    align-items: center;
+    color: var(--color-ink-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--font-size-value);
+    gap: var(--spacing-stack) var(--spacing-section);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .laget-overview-count {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .laget-overview-count:last-child {
+    margin-inline-start: auto;
+  }
+
+  .laget-overview-count strong {
+    color: var(--color-ink);
+    font-size: var(--font-size-title);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-strong);
+    line-height: 1.1;
+  }
+
+  .laget-overview-count .laget-mark {
+    border-radius: 50%;
+    height: 11px;
+    width: 11px;
+  }
+
+  /* The grid measures the card rather than the window, since the card sits in columns of
+     different widths. */
+  .laget-overview-frame {
+    container-type: inline-size;
+    margin-top: var(--spacing-section);
+  }
+
+  /* Eighteen squares to a line where the card is wide, so the contingent fits in three, and
+     nine where it is narrow, so a square stays large enough to press. */
+  .laget-overview-grid {
+    display: grid;
+    gap: 7px;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @container (min-width: 560px) {
+    .laget-overview-grid {
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+    }
+  }
+
+  .laget-overview-unit {
+    display: flex;
+  }
+
+  /* One color, or yesterday's in the left third and today's beside it, parted by a sliver of
+     the sheet, where they differ. */
+  .laget-overview-square {
+    aspect-ratio: 1;
+    background: var(--color-sheet);
+    border-radius: 7px;
+    display: flex;
+    gap: 3%;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .laget-overview-square:focus-visible {
+    outline: 2px solid var(--color-theme-ink);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .laget-overview-square:hover {
+      outline: 2px solid color-mix(in srgb, var(--color-theme-ink) 40%, transparent);
+      outline-offset: 1px;
+    }
+  }
+
+  .laget-overview-yesterday {
+    flex: 0 0 33%;
+  }
+
+  .laget-overview-today {
+    flex: 1;
+  }
+
+  .laget-overview-legend {
+    color: var(--color-ink-tertiary);
+    font-size: var(--font-size-footnote);
+    margin: var(--spacing-group) 0 0;
+  }
+
+  /* Yesterday's and today's squares at the head of a unit that needs help, as wide as a
+     row's tile. */
+  .laget-overview-pair {
+    display: grid;
+    gap: 4px;
+    grid-template-columns: 1fr 1fr;
+    width: 44px;
+  }
+
+  .laget-overview-pair-day {
+    aspect-ratio: 1;
+    border-radius: 6px;
+  }
+
+  /* The pair leads from the top, as every row's tile does. */
+  .row.laget-overview-help {
+    align-items: start;
+  }
+
+  /* What the leaders wrote, who wrote it, and when, on one line – the unit's page has the
+     rest. */
+  .laget-overview-said {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .laget-tone-none {
+    background: var(--color-tone-empty);
+  }
+
+  .laget-tone-green {
+    background: #4f8a5b;
+  }
+
+  .laget-tone-yellow {
+    background: var(--color-tone-caution-mark);
+  }
+
+  .laget-tone-red {
+    background: var(--color-tone-danger-mark);
+  }
+}

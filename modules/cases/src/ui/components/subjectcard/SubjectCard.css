@@ -34,6 +34,17 @@
     overflow-wrap: anywhere;
   }
 
+  /* Another module's piece about the unit, a little apart from the line above. Gone where
+     the piece draws nothing. */
+  .subject-card-under {
+    display: flex;
+    margin-top: 6px;
+  }
+
+  .subject-card-under:empty {
+    display: none;
+  }
+
   .subject-card-text small {
     color: var(--color-ink-secondary);
     font-size: var(--font-size-value);

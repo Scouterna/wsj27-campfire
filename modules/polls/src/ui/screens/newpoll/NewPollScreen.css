@@ -1,0 +1,220 @@
+/* The new-poll form, a card per question, and its actions under the last card. */
+
+@layer screen {
+  .newpoll-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-container);
+  }
+
+  .newpoll-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .newpoll-field label {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-footnote);
+    font-weight: var(--font-weight-strong);
+  }
+
+  /* A white field inside the white card, told apart by its outline alone, as the new case's
+     are. */
+  .newpoll-input {
+    background: var(--color-sheet);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+    border-radius: var(--border-radius-control);
+    color: var(--color-ink);
+    font-family: inherit;
+    font-size: var(--font-size-body);
+    min-height: 48px;
+    padding: 12px 16px;
+    width: 100%;
+  }
+
+  .newpoll-input::placeholder {
+    color: var(--color-ink-tertiary);
+  }
+
+  .newpoll-input:focus-visible {
+    outline: 2px solid var(--color-theme-bright);
+    outline-offset: 2px;
+  }
+
+  /* Opening and closing side by side where they fit, one over the other on a phone. */
+  .newpoll-times {
+    display: grid;
+    gap: var(--spacing-container);
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin-bottom: var(--spacing-stack);
+  }
+
+  .newpoll-last-day {
+    margin-top: var(--spacing-stack);
+    max-width: 260px;
+  }
+
+  /* Who answers, said rather than asked, for a poll that exists. */
+  .newpoll-fixed {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+  }
+
+  .newpoll-fixed span {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-footnote);
+  }
+
+  .newpoll-input:disabled {
+    background: var(--color-paper);
+    color: var(--color-ink-secondary);
+  }
+
+  .newpoll-check:has(input:disabled) {
+    color: var(--color-ink-secondary);
+    cursor: default;
+  }
+
+  .newpoll-checks {
+    border: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-section);
+    margin: var(--spacing-group) 0 0;
+    padding: 0;
+  }
+
+  /* A box and its label as one target, tall enough to press on a phone. */
+  .newpoll-check {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    font-size: var(--font-size-value);
+    gap: 10px;
+    min-height: 44px;
+  }
+
+  .newpoll-check input {
+    accent-color: var(--color-theme-ink);
+    height: 20px;
+    margin: 0;
+    width: 20px;
+  }
+
+  /* A preset's answers, each with the mark Läget draws it in, or gray. */
+  .newpoll-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+    margin: var(--spacing-container) 0 0;
+    padding: 0;
+  }
+
+  .newpoll-answer {
+    align-items: center;
+    display: flex;
+    font-size: var(--font-size-value);
+    gap: var(--spacing-group);
+  }
+
+  .newpoll-own {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-stack);
+    margin-top: var(--spacing-container);
+  }
+
+  .newpoll-own-row {
+    align-items: center;
+    display: flex;
+    gap: var(--spacing-stack);
+  }
+
+  .newpoll-own-row .button,
+  .newpoll-add .button {
+    width: auto;
+  }
+
+  .newpoll-note {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-footnote);
+    margin: var(--spacing-group) 0 0;
+    text-wrap: pretty;
+  }
+
+  /* What the poll service writes, the time first in a column of its own. */
+  .newpoll-schedule {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-stack);
+    list-style: none;
+    margin: var(--spacing-group) 0 0;
+    padding: 0;
+  }
+
+  .newpoll-message {
+    display: grid;
+    font-size: var(--font-size-footnote);
+    gap: var(--spacing-group);
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .newpoll-message b {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-strong);
+  }
+
+  .newpoll-message-off {
+    color: var(--color-ink-tertiary);
+  }
+
+  .newpoll-status {
+    align-items: center;
+    color: var(--color-ink-secondary);
+    display: flex;
+    gap: var(--spacing-stack);
+    justify-content: space-between;
+    margin: 0;
+  }
+
+  .newpoll-status .button {
+    width: auto;
+  }
+
+  .newpoll-failure {
+    color: var(--color-tone-danger-ink);
+    font-size: var(--font-size-footnote);
+    font-weight: var(--font-weight-strong);
+    margin: 0;
+  }
+
+  .newpoll-actions {
+    align-items: center;
+    display: flex;
+    gap: var(--spacing-stack);
+    justify-content: flex-end;
+  }
+
+  /* Deleting a poll stands apart from saving it, at the row's leading end. */
+  .newpoll-delete {
+    margin-inline-end: auto;
+  }
+
+  .newpoll-actions .button {
+    width: auto;
+  }
+
+  /* Read by assistive technology and drawn nowhere. */
+  .newpoll-hidden {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+}

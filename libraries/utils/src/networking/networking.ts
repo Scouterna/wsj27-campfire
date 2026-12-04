@@ -34,7 +34,7 @@ interface Outgoing {
   /**
    * The method, for a request that changes something.
    */
-  readonly method: "POST" | "PUT"
+  readonly method: "DELETE" | "POST" | "PUT"
 }
 
 /**
@@ -57,7 +57,8 @@ interface Outgoing {
  * service that is the same in every environment.
  * @param init What to send, left out for a plain GET. A form is sent as a multipart
  * upload, and any other body as JSON.
- * @returns The body, parsed as JSON and typed as the caller asked.
+ * @returns The body, parsed as JSON and typed as the caller asked, or undefined for a 204,
+ * which carries no body.
  */
 export async function fetch<T>(url: string, init?: Outgoing): Promise<T> {
   let response: Response
@@ -75,6 +76,10 @@ export async function fetch<T>(url: string, init?: Outgoing): Promise<T> {
 
   if (!response.ok) {
     throw new HttpError(url, response.status, response.statusText)
+  }
+
+  if (response.status === 204) {
+    return undefined as T
   }
 
   try {
