@@ -487,18 +487,15 @@ export function isBlankAllergy(allergy: FoodAllergy): boolean {
 
 /**
  * Whether a health profile is an all-clear – what drives the "Inga hälsoanmärkningar" chip.
- * The vaccinations do not count against it; they render in their own card whatever they
- * say.
+ * The diet, the allergies, and the vaccinations do not count against it, because each
+ * renders in a card of its own whatever it says.
  * @param health The profile to weigh.
- * @returns True when the health questions were answered and nothing beyond the vaccinations
- *   was declared.
+ * @returns True when the health questions were answered and nothing about their health was
+ *   declared.
  */
 export function isUnremarkable(health: HealthProfile): boolean {
   return (
     health.isHealthAnswered === true &&
-    health.diet === undefined &&
-    health.foodAllergy === undefined &&
-    health.otherAllergy === undefined &&
     health.medication === undefined &&
     health.condition === undefined &&
     health.equipment === undefined &&
