@@ -1,4 +1,4 @@
-import { Card, StatusRow } from "@scouterna/wsj27-campfire-ui"
+import { Card, StatusRow, type StatusRowState } from "@scouterna/wsj27-campfire-ui"
 import type { ReactElement } from "react"
 
 import type { Booster, Vaccinations } from "../../../model/HealthProfile"
@@ -48,6 +48,18 @@ function BoosterRow(props: BoosterRowProps): ReactElement {
 }
 
 /**
+ * The childhood program's answer as a status row's state.
+ * @param childhoodProgram Whether the program was completed, absent where unanswered.
+ * @returns The state to draw.
+ */
+function childhoodState(childhoodProgram: boolean | undefined): StatusRowState {
+  if (childhoodProgram === undefined) {
+    return "unanswered"
+  }
+  return childhoodProgram ? "yes" : "no"
+}
+
+/**
  * Vaccinationer: the childhood program and the boosters as status rows.
  * @param props The vaccination answers.
  * @returns The card.
@@ -60,7 +72,7 @@ export function VaccinationsSection(props: VaccinationsSectionProps): ReactEleme
       <div className="person-vaccinations">
         <StatusRow
           label="Barnvaccinationsprogrammet"
-          state={vaccinations.childhoodProgram ? "yes" : "no"}
+          state={childhoodState(vaccinations.childhoodProgram)}
         />
         <BoosterRow booster={vaccinations.diphtheria} name="Difteri" />
         <BoosterRow booster={vaccinations.tetanus} name="Stelkramp" />

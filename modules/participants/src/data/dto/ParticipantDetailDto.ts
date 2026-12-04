@@ -60,11 +60,11 @@ export function toParticipantDetail(dto: ParticipantDetailDto): ParticipantDetai
     ...base,
     ...(travel !== undefined && { travel }),
     contact: toContactDetails(dto, answers, base.phone),
-    // The health block exists exactly when the service sent answers, so a viewer without
-    // health access, a basic fetch, or somebody who filled in nothing gets a person
-    // without one, and the screens render nothing rather than an all-clear nobody gave.
-    ...(isRecord(dto.forms_data) &&
-      Object.keys(dto.forms_data).length > 0 && { health: toHealthProfile(answers) }),
+    // The service leaves forms_data out where the viewer may not read health, and sends it
+    // empty for somebody who answered nothing. Only an absent block means no health
+    // profile, so the screens draw "never answered" as unanswered rather than as "not
+    // yours to read".
+    ...(isRecord(dto.forms_data) && { health: toHealthProfile(answers) }),
     ...(readiness !== undefined && { readiness }),
     ...(experience !== undefined && { experience }),
     notes: toNotes(answers),
