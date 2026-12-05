@@ -1,4 +1,4 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react"
 
 import type { RoleFilter } from "../../../model/narrowing"
@@ -48,7 +48,9 @@ export interface Narrowing {
  */
 export function useNarrowing(): Narrowing {
   const navigate = useNavigate()
-  const raw = useRouterState({ select: (state) => state.location.search })
+  // The screen's own match rather than the location, because the location already names
+  // the next address while this screen is still drawn on the way out.
+  const raw = useSearch({ strict: false })
   const address = useMemo(() => toParticipantsSearch(raw), [raw])
   const roll = address.roll
   const inAddress = address.q ?? ""

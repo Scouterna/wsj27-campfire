@@ -1,4 +1,4 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useDeferredValue, useEffect, useRef, useState } from "react"
 
 import { toHandbookSearch } from "./handbook-search"
@@ -32,7 +32,9 @@ export interface SearchText {
  */
 export function useSearchText(): SearchText {
   const navigate = useNavigate()
-  const raw = useRouterState({ select: (state) => state.location.search })
+  // The screen's own match rather than the location, because the location already names
+  // the next address while this screen is still drawn on the way out.
+  const raw = useSearch({ strict: false })
   const inAddress = toHandbookSearch(raw).q ?? ""
   const [text, setText] = useState(inAddress)
   // What this hook last wrote into the address. Only somebody else's change – a history
