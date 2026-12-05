@@ -38,7 +38,7 @@ describe("the contact sheet", () => {
 
   it("heads the columns in the registration's own words, who they are before the addresses", () => {
     expect(rows([])).toEqual([
-      "Namn;Typ av anmälan;Ålder;Scoutkår;Hemort;Mobiltelefon;E-post;Alternativ e-post;" +
+      "Namn;Medlemsnummer;Typ av anmälan;Ålder;Scoutkår;Hemort;Mobiltelefon;E-post;Alternativ e-post;" +
         "Närstående 1 telefon;Närstående 1 e-post;Närstående 2 telefon;Närstående 2 e-post;" +
         "Nödkontakt 1 telefon;Nödkontakt 1 e-post;Nödkontakt 2 telefon;Nödkontakt 2 e-post",
     ])
@@ -55,7 +55,7 @@ describe("the contact sheet", () => {
     ]
 
     expect(rows(people).at(1)).toBe(
-      "Alva Ström;Deltagare;14;Mockåsens scoutkår;Göteborg;070-827 74 86;;;;;;;;;;",
+      'Alva Ström;"=""1100102""";Deltagare;14;Mockåsens scoutkår;Göteborg;070-827 74 86;;;;;;;;;;',
     )
   })
 
@@ -66,7 +66,7 @@ describe("the contact sheet", () => {
       person({ phone: "+47 412 34 567" }),
     ]
 
-    expect(rows(people).map((row) => row.split(";", 6).at(5))).toEqual([
+    expect(rows(people).map((row) => row.split(";", 7).at(6))).toEqual([
       "Mobiltelefon",
       "0317654321",
       "'+4712345678",
@@ -88,8 +88,23 @@ describe("the contact sheet", () => {
     ]
 
     expect(rows(people).at(1)).toBe(
-      `'=1+1;Deltagare;;'-2+3;'@SUM(A1);;;;"'=HYPERLINK(""https://example.org"")";;;;;;;`,
+      `'=1+1;"=""1100102""";Deltagare;;'-2+3;'@SUM(A1);;;;"'=HYPERLINK(""https://example.org"")";;;;;;;`,
     )
+  })
+
+  it("writes a member number as text Excel keeps as written, and nothing else as a formula", () => {
+    // Attendance reporting is filled in from this column, so a number Excel turned into
+    // an amount – or a leading zero it dropped – would be a wrong report.
+    const people = [
+      person({ memberNo: "0012345" }),
+      person({ memberNo: '1" & HYPERLINK("https://example.org") & "' }),
+    ]
+
+    expect(rows(people).map((row) => row.split(";", 2).at(1))).toEqual([
+      "Medlemsnummer",
+      '"=""0012345"""',
+      '"1"" & HYPERLINK(""https://example.org"") & """',
+    ])
   })
 
   it("counts the age to the day of the export, for every role", () => {
@@ -98,13 +113,13 @@ describe("the contact sheet", () => {
       person({ birthDate: "1982-06-03", role: "kontingentledning" }),
     ]
 
-    expect(rows(people).map((row) => row.split(";", 3).at(2))).toEqual(["Ålder", "13", "45"])
+    expect(rows(people).map((row) => row.split(";", 4).at(3))).toEqual(["Ålder", "13", "45"])
   })
 
   it("leaves an age empty rather than guessing one", () => {
     const people = [person({ birthDate: "2030-01-01" }), person({ birthDate: "sommaren -95" })]
 
-    expect(rows(people).map((row) => row.split(";", 3).at(2))).toEqual(["Ålder", "", ""])
+    expect(rows(people).map((row) => row.split(";", 4).at(3))).toEqual(["Ålder", "", ""])
   })
 
   it("writes a person's addresses under the slot each was named in", () => {
@@ -120,7 +135,7 @@ describe("the contact sheet", () => {
     ]
 
     expect(rows(people).at(1)).toBe(
-      "Alva Ström;Deltagare;;;;;alva@example.se;alva@example.org;;maria@example.se;;;;;;frans@example.se",
+      'Alva Ström;"=""1100102""";Deltagare;;;;;alva@example.se;alva@example.org;;maria@example.se;;;;;;frans@example.se',
     )
   })
 
@@ -133,14 +148,14 @@ describe("the contact sheet", () => {
     ]
 
     expect(rows(people).at(1)).toBe(
-      "Alva Ström;Deltagare;;;;;;;070-827 74 86;maria@example.se;;;0317654321;;;",
+      'Alva Ström;"=""1100102""";Deltagare;;;;;;;070-827 74 86;maria@example.se;;;0317654321;;;',
     )
   })
 
   it("keeps a row for whoever has nothing else to fill it with", () => {
     // A blank cell is what says somebody is missing a value – leaving them out would say
     // they are not in the list.
-    expect(rows([person()]).at(1)).toBe("Alva Ström;Deltagare;;;;;;;;;;;;;;")
+    expect(rows([person()]).at(1)).toBe('Alva Ström;"=""1100102""";Deltagare;;;;;;;;;;;;;;')
   })
 
   it("keeps the list's order, one row per person", () => {
@@ -158,13 +173,13 @@ describe("the contact sheet", () => {
     // quoted cell has to be doubled to stay part of the value.
     const people = [person({ firstName: 'Alva "Ally";', lastName: "Ström" })]
 
-    expect(rows(people).at(1)).toBe('"Alva ""Ally""; Ström";Deltagare;;;;;;;;;;;;;;')
+    expect(rows(people).at(1)).toBe('"Alva ""Ally""; Ström";"=""1100102""";Deltagare;;;;;;;;;;;;;;')
   })
 
   it("names what each person signed up as, in the list's own word for it", () => {
     const people = [person({ role: "ledare" }), person({ role: "kontingentledning" })]
 
-    expect(rows(people).map((row) => row.split(";", 2).at(1))).toEqual([
+    expect(rows(people).map((row) => row.split(";", 3).at(2))).toEqual([
       "Typ av anmälan",
       "Ledare",
       "CMT",
