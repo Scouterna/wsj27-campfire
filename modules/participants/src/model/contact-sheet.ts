@@ -44,16 +44,17 @@ const nameBySlot: Readonly<Record<ContactSlot, string>> = {
 }
 
 /**
- * The whole sheet, left to right. The name and what they signed up as lead, so a row can
- * be recognized, then who they are, then how to reach them, with the contact columns in
- * the order the form asks for them in, each contact's number before their address as the
- * person's own are.
+ * The whole sheet, left to right. The name, member number, and what they signed up as
+ * lead, so a row can be recognized and reported on, then who they are, then how to reach
+ * them, with the contact columns in the order the form asks for them in, each contact's
+ * number before their address as the person's own are.
  * @param today The day the export is made, which the ages are counted to.
  * @returns The columns.
  */
 function columns(today: Date): readonly SheetColumn[] {
   return [
     { heading: "Namn", read: (person) => `${person.firstName} ${person.lastName}`.trim() },
+    { heading: "Medlemsnummer", read: (person) => person.memberNo, write: asDigits },
     // The same word the list puts in a row, rather than a second vocabulary for one fact.
     { heading: "Typ av anmälan", read: (person) => roleName(person.role) },
     {
@@ -96,6 +97,18 @@ function columns(today: Date): readonly SheetColumn[] {
  */
 function asText(value: string): string {
   return /^[=+\-@\t\r]/u.test(value) ? `'${value}` : value
+}
+
+/**
+ * A string of digits as a cell Excel keeps as text. Read as a number, it would lose any
+ * leading zero and be aligned and summed as an amount, so it is written as a formula that
+ * returns the text instead. The formula is the sheet's own, wrapped only around digits,
+ * so nothing typed by whoever registered is ever run; anything else is written as text.
+ * @param value The value to write.
+ * @returns The cell's value.
+ */
+function asDigits(value: string): string {
+  return /^\d+$/u.test(value) ? `="${value}"` : asText(value)
 }
 
 /**
