@@ -8,7 +8,7 @@ import {
   SegmentedControl,
   UnitAvatar,
 } from "@scouterna/wsj27-campfire-ui"
-import { useNavigate, useRouterState } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import type { ReactElement } from "react"
 
 import { groupKinds, type GroupEntry, type GroupKind } from "../../../model/groups"
@@ -103,7 +103,9 @@ function subtitleOf(entry: GroupEntry): string {
 export function GroupsScreen(): ReactElement {
   const { entries, error, isPending, refetch } = useGroupEntries()
   const navigate = useNavigate()
-  const search = useRouterState({ select: (state) => state.location.search })
+  // The screen's own match rather than the location, because the location already names
+  // the next address while this screen is still drawn on the way out.
+  const search = useSearch({ strict: false })
 
   if (isPending) {
     return (

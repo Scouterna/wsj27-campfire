@@ -397,8 +397,23 @@ test("returns from a person to the list exactly as it was left", async ({ page }
   await page.getByRole("button", { name: "Ledare", pressed: false }).click()
   await expect(page.getByRole("status")).toHaveText("1 av 61 personer")
 
+  // The list keeps its narrowing until the person replaces it, rather than redrawing the
+  // whole contingent under "Alla" on the way out.
+  await page.evaluate(() => {
+    const flags = globalThis as unknown as { allaPressed: boolean }
+    flags.allaPressed = false
+    new MutationObserver(() => {
+      const alla = [...document.querySelectorAll("button[aria-pressed]")].find(
+        (button) => button.textContent === "Alla",
+      )
+      flags.allaPressed ||= alla?.getAttribute("aria-pressed") === "true"
+    }).observe(document.body, { attributes: true, childList: true, subtree: true })
+  })
   await page.getByRole("link", { name: /Hanna Hellström/ }).click()
   await expect(page).toHaveTitle("Hanna Hellström – Campfire")
+  expect(
+    await page.evaluate(() => (globalThis as unknown as { allaPressed: boolean }).allaPressed),
+  ).toBe(false)
 
   await page.goBack()
   await expect(page.getByRole("searchbox", { name: "Sök deltagare" })).toHaveValue("ström")

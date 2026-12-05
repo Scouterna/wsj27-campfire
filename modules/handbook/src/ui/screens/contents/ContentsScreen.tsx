@@ -9,7 +9,7 @@ import {
   SearchField,
   SegmentedControl,
 } from "@scouterna/wsj27-campfire-ui"
-import { useNavigate, useRouterState } from "@tanstack/react-router"
+import { useNavigate, useRouterState, useSearch } from "@tanstack/react-router"
 import { useEffect, useMemo, type ReactElement } from "react"
 
 import { faqTitle, latestNews, questionCount } from "../../../model/Faq"
@@ -156,9 +156,9 @@ const views: readonly View[] = [{ label: "Allt" }, { label: "Ändringslogg", par
  */
 function useView(): { readonly index: number; readonly pick: (index: number) => void } {
   const navigate = useNavigate()
-  const named = useRouterState({
-    select: (state) => toHandbookSearch(state.location.search).visa,
-  })
+  // Read from the screen's own match, as the search text is, so the view holds while the
+  // screen is on its way out.
+  const named = useSearch({ select: (search) => toHandbookSearch(search).visa, strict: false })
   return {
     index: Math.max(
       0,

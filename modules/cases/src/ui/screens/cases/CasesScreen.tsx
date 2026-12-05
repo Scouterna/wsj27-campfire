@@ -8,7 +8,7 @@ import {
   SegmentedControl,
 } from "@scouterna/wsj27-campfire-ui"
 import { useUser } from "@scouterna/wsj27-campfire-utils"
-import { useNavigate, useRouterState } from "@tanstack/react-router"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useState, type ReactElement } from "react"
 
 import { aboutName, byLastActivity, type Case } from "../../../model/Case"
@@ -139,7 +139,9 @@ function isMatch(
 export function CasesScreen(): ReactElement {
   const user = useUser()
   const navigate = useNavigate()
-  const search = useRouterState({ select: (state) => state.location.search })
+  // The screen's own match rather than the location, because the location already names
+  // the next address while this screen is still drawn on the way out.
+  const search = useSearch({ strict: false })
   const named = toCasesSearch(search).lista
   const filter = filters.find((candidate) => candidate.value === named) ?? mine
   const [query, setQuery] = useState("")
