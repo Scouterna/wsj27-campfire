@@ -54,7 +54,7 @@ const nameBySlot: Readonly<Record<ContactSlot, string>> = {
 function columns(today: Date): readonly SheetColumn[] {
   return [
     { heading: "Namn", read: (person) => `${person.firstName} ${person.lastName}`.trim() },
-    { heading: "Medlemsnummer", read: (person) => person.memberNo, write: asDigits },
+    { heading: "Medlemsnummer", read: (person) => person.memberNo },
     // The same word the list puts in a row, rather than a second vocabulary for one fact.
     { heading: "Typ av anmälan", read: (person) => roleName(person.role) },
     {
@@ -97,18 +97,6 @@ function columns(today: Date): readonly SheetColumn[] {
  */
 function asText(value: string): string {
   return /^[=+\-@\t\r]/u.test(value) ? `'${value}` : value
-}
-
-/**
- * A string of digits as a cell Excel keeps as text. Read as a number, it would lose any
- * leading zero and be aligned and summed as an amount, so it is written as a formula that
- * returns the text instead. The formula is the sheet's own, wrapped only around digits,
- * so nothing typed by whoever registered is ever run; anything else is written as text.
- * @param value The value to write.
- * @returns The cell's value.
- */
-function asDigits(value: string): string {
-  return /^\d+$/u.test(value) ? `="${value}"` : asText(value)
 }
 
 /**
