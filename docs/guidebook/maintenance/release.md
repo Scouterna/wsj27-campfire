@@ -6,7 +6,7 @@ Campfire releases three things: the web image, the Android shell, and the Apple 
 
 Each artifact has a CalVer version, `YEAR.FEATURE.PATCH`, kept in a git tag – `web-v`, `android-v`, or `apple-v` followed by the version ([ADR 034](/decisions/034-version-each-artifact-from-its-own-commits)). The tag is the source of truth, and nothing in the tree carries a version.
 
-The next version is worked out from the commits since the artifact's last tag that touch its paths – for the web, the paths that trigger its release workflow; for a shell, its own directory. A commit that touches several artifacts counts toward each. Its type decides how far the version moves:
+The next version is worked out from the commits since the artifact's last tag that touch its paths – for the web, the paths the release scripts list for it; for a shell, its own directory. A commit that touches several artifacts counts toward each. Its type decides how far the version moves:
 
 | Commits since the last tag       | Next version                                        |
 | -------------------------------- | --------------------------------------------------- |
@@ -26,51 +26,62 @@ The three numbers drift apart on purpose, because they name three binaries rathe
 
 ### The version in a build
 
-The tree says `0.0.0` everywhere – in every `package.json`, the Apple xcconfig, and the Android build script. A release passes the real version into the build, and a build given nothing, such as `pnpm build:web` or a run from Xcode or Android Studio, is `0.0.0`. No build reads git to claim otherwise. A web build carries its version in a `campfire-version` meta tag in the page head, so the version a browser is running can be read from the page.
+The tree carries no version – every `package.json` says `0.0.0` – and a build is told its version, or works it out from git. A release build's version is the release, `2026.22.0`. Any other build names the newest release of its artifact that it builds on and how many of the artifact's commits follow it, `2026.22.0+3`, or just the release when none do. An artifact never released builds on `0.0.0`. `pnpm version:build web` prints the version a build of the web would carry now.
+
+Every build also carries its commit. The root scripts and the workflows pass both into the web image and the shells. A web build given neither asks git itself and says `unknown` where git cannot answer. A shell build started from its IDE is given nothing, so it says `0.0.0` – its Android commit asked of git, its Apple commit `unknown`. A web build writes them into two meta tags in the page head, `campfire-version` and `campfire-commit`, so what a browser runs can be read from the page. The profile screen names them everywhere ([ADR 044](/decisions/044-show-the-environment-from-the-host-name)). A commit is stored in full and shown by its first seven characters.
 
 ## What a merge publishes
 
-Each release is a small GitHub Actions workflow that runs on a merge to `main` touching its paths, and can also be started by hand to retry a failure ([ADR 009](/decisions/009-check-and-release-with-small-github-actions-workflows)). Releases queue rather than race, and one in flight is never canceled, because a canceled release can leave a tag without the thing it names.
+A merge to `main` releases nothing. It publishes what anyone may try, and what has no version to cut ([ADR 009](/decisions/009-check-and-release-with-small-github-actions-workflows)):
 
-| What          | Publishes to                                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The web image | The GitHub Container Registry, as `ghcr.io/scouterna/wsj27-campfire` ([ADR 026](/decisions/026-publish-the-web-application-as-a-container-image)) |
-| The skills    | A GitHub Release per skill whose version changed ([ADR 025](/decisions/025-publish-agent-skills-as-versioned-releases))                           |
-| The guidebook | GitHub Pages ([ADR 029](/decisions/029-render-the-guidebook-with-vitepress))                                                                      |
+| What          | Publishes to                                                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The web image | The GitHub Container Registry, as `ghcr.io/scouterna/wsj27-campfire:main` and `:sha-<short>` ([ADR 026](/decisions/026-publish-the-web-application-as-a-container-image)) |
+| The skills    | A GitHub Release per skill whose version changed ([ADR 025](/decisions/025-publish-agent-skills-as-versioned-releases))                                                   |
+| The guidebook | GitHub Pages ([ADR 029](/decisions/029-render-the-guidebook-with-vitepress))                                                                                              |
 
-**The web image.** Every merge that touches the web publishes `:main`, a moving pointer, and `:sha-<short>`, a fixed one for that commit. A merge that earns a version builds the image with that version, publishes `:<version>` as well, and only then creates the `web-v` tag, so a tag never names an image that failed to publish. A failed release is retried by running it again, and it works out the same version, because the failed run created no tag. The image is built for amd64 only, the cluster's platform.
+**The web image.** Every push to `main` builds the image with its build version and commit, and publishes it as `:main`, a moving pointer, and `:sha-<short>`, which always names that commit, and which a release of that commit publishes again with the release's version in it.
 
 **The skills.** A skill is released when no tag exists for its version, and an unchanged version is skipped. A pull request that edits a skill without bumping its version fails its check, because that change would otherwise never ship.
 
 **The guidebook.** A merge that touches the docs builds the site and deploys it to GitHub Pages, under the repository's project path.
 
-## Dev, staging, and prod
+## Cutting a release
 
-Three tags on the web image say what each environment runs, and nothing else moves ([ADR 035](/decisions/035-promote-the-web-by-moving-environment-tags), [ADR 038](/decisions/038-run-the-dev-branch-on-dev-and-every-release-on-staging)):
-
-- **`:dev` follows the `dev` branch.** Anyone pushes whatever they want to show to `dev`, and every push, force-pushes included, builds the image as `:dev` for `campfire.wsj27.scouterna.net`. The branch never merges into `main` and is recreated from it whenever it has drifted too far. A dev build is not a release – it earns no version, creates no tag, says `0.0.0`, and never touches `:staging` or `:prod`.
-- **`:staging` follows every release.** Once a version is tagged, `:staging` moves to that image, so what is tried at `staging.campfire.wsj27.se` is exactly what could be promoted. A merge that earns no version moves nothing.
-- **`:prod` moves only by promotion.** A maintainer names a released version, and the promotion points `:prod` at that version's image. Nothing is rebuilt, so prod runs byte for byte the image staging ran.
-
-Promotion is started from the Actions tab or the command line:
+The web, the Android shell, and the Apple shell each release only when someone starts their release workflow, from the Actions tab or the command line ([ADR 043](/decisions/043-release-on-demand-and-let-the-infrastructure-repository-pin-staging-and-prod)):
 
 ```sh
-gh workflow run promote_web.yml -f version=2026.9.0
+gh workflow run release_web.yml
 ```
 
-A version that is not CalVer-shaped, has no tag, or has no image is refused, and prod stays where it was. Rolling back is promoting an earlier version – there is no other way to move `:prod`. There is no `:latest`, because nothing should run whatever happened to be published last.
+A release works out the next version from the commits since the last one. When none earns a version, it says so in its summary and makes nothing. Otherwise it creates a GitHub Release tagged `<artifact>-v<version>`, whose notes are the changelog: every commit the release covers, under Features, Fixes, or Other by what it earned, each with its subject and short commit, and nothing left out. `pnpm version:changelog web` prints the notes the next release would carry.
 
-Every move of `:dev` and `:staging` and every promotion, refused ones included, is a deployment on the repository's Deployments page, linking to the site it changed: who started it, which version, and how it ended. That page, not the git history, is the record of what each environment has run. A promotion's run summary also names the version it replaced and the command that goes back to it.
+Releases queue rather than race, and one in flight is never canceled, because a canceled release can leave a tag without the thing it names. The release is created last, and it creates the tag, so a failed run is retried by running it again and works out the same version.
 
-Moving a tag restarts nothing. The web runs on Scouterna's Kubernetes cluster in Azure, behind the same ingress as the back-end services, and the people who operate the cluster pick up what a tag points at through a step on their side – for prod, a step taken by hand. GitHub therefore holds no credentials for the cluster ([ADR 027](/decisions/027-run-the-web-beside-the-back-end-on-scouternas-cluster)). `pnpm start:prod` is the same shape on one machine: the built image behind one origin with the real back-end ([Environments](../development/environments)).
+| Artifact | What its release makes                                                                                                                                                         |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Web      | The image, built with the version and the commit and pushed as `:<version>` and `:sha-<short>` before the release exists, so a tag never names an image that failed to publish |
+| Android  | The staging and prod builds, with the version, the commit, and the run's number as the build number, attached to the release                                                   |
+| Apple    | The tag and the notes. The build is made on a Mac, and the run's summary gives the command that builds that version with that build number                                     |
+
+## Dev, staging, and prod
+
+The web runs on Scouterna's Kubernetes cluster in Azure, behind the same ingress as the back-end services ([ADR 027](/decisions/027-run-the-web-beside-the-back-end-on-scouternas-cluster)). The cluster is applied by ArgoCD from the WSJ27 infrastructure repository, which people outside this repository look after, and what each site runs is decided there ([Environments](../development/environments#the-deployed-sites)):
+
+- **Dev follows `:dev`.** Anyone pushes whatever they want to show to the `dev` branch, and every push, force-pushes included, builds the image as `:dev`, which an image updater on the cluster picks up within minutes. The branch never merges into `main` and is recreated from it whenever it has drifted too far. A dev build is not a release – it creates no tag, and its version names the release it builds on. Each push is recorded as a deployment in the repository's `dev` environment, linking to `campfire.wsj27.scouterna.net` ([ADR 038](/decisions/038-run-the-dev-branch-on-dev-and-every-release-on-staging)).
+- **Staging and prod run a pinned version.** A release's summary says how to pin it. A maintainer pins the version on staging in the infrastructure repository, and staging, scaled to zero between acceptance rounds, is brought up for the round. Once it is accepted, the same pin goes to prod. Nothing is rebuilt between the two, so prod runs byte for byte the image staging ran. A release that is not accepted is fixed and released again, never retagged.
+
+Rolling back is pinning an earlier version. There is no `:latest`, `:staging`, or `:prod`, because ArgoCD cannot see a moving tag, and nothing in this repository records what staging and prod run – the infrastructure repository is that record. GitHub holds no credentials for the cluster or for that repository. `pnpm start:prod` is the same shape on one machine: the built image behind one origin with the real back-end ([Environments](../development/environments)).
 
 ## The shells
 
-A shell is released by hand, one platform at a time, and neither touches the other's version. The release works out that platform's version from the shell's own commits and stops when there is none, takes its build number from the release run, and creates the tag last. A failed release is retried as a new run, so a store never sees the same build number twice ([ADR 034](/decisions/034-version-each-artifact-from-its-own-commits)).
+A shell is released by hand, one platform at a time, and neither touches the other's version. The release works out that platform's version from the shell's own commits and stops when there is none, and takes its build number from the release run, so a store never sees the same build number twice ([ADR 034](/decisions/034-version-each-artifact-from-its-own-commits)).
+
+Each shell has a build per deployed site – dev, staging, and prod – beside the local one, and every build but prod's draws the environment marker natively above the web application ([ADR 044](/decisions/044-show-the-environment-from-the-host-name)).
 
 Two decisions stand between that and a phone, and both are open:
 
-- **Signing and store upload from continuous integration.** The shells build – the Android shell on every pull request, the Apple shell on a developer's Mac, since no runner is spent on Xcode – but neither build is signed.
+- **Signing and store upload from continuous integration.** The shells build – the Android shell on every pull request and in its release, the Apple shell on a developer's Mac, since no runner is spent on Xcode – but neither build is signed.
 - **How leaders install Campfire.** Public stores, TestFlight, or managed distribution each bring their own accounts, beta track, and cadence. Whatever is chosen has to keep installing to one instruction, "search for Campfire in the store", because hundreds of leaders will follow it ([ADR 010](/decisions/010-deliver-the-front-end-as-one-web-application-in-native-shells)).
 
-The three environments share one app identity on each platform, so a dev build and a prod build cannot sit on a phone side by side. That is the accepted cost of not keeping three identities for a difference that is one URL.
+The builds share one app identity on each platform, so a dev build and a prod build cannot sit on a phone side by side. That is the accepted cost of not keeping an identity per site for a difference that is one URL.

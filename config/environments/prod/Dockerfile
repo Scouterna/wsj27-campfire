@@ -45,11 +45,13 @@ RUN pnpm install --frozen-lockfile
 # the context; a new workspace package needs its manifest added above.
 COPY . .
 
-# The version the build writes into the page. Declared after the install, so a new
-# version does not invalidate the dependency cache. `pnpm build:image` passes none and
-# gets 0.0.0; the release workflow passes the version it is releasing as a build
-# argument.
-ARG CAMPFIRE_VERSION=0.0.0
+# The version and the commit the build writes into the page. Declared after the install,
+# so a new build does not invalidate the dependency cache. They come from outside,
+# because .dockerignore keeps the repository's history out of the context – `pnpm
+# build:image` and the workflows work them out from git and pass them in, and a build
+# given neither writes `unknown`.
+ARG CAMPFIRE_VERSION
+ARG CAMPFIRE_COMMIT
 RUN pnpm build:web
 
 FROM caddy:2-alpine

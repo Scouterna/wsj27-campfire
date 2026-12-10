@@ -38,6 +38,11 @@ export { Countdown } from "./components/countdown/Countdown"
 export type { CountdownProps } from "./components/countdown/Countdown"
 export { DotMeter } from "./components/dotmeter/DotMeter"
 export type { DotMeterProps, DotMeterTone } from "./components/dotmeter/DotMeter"
+export { EnvironmentMarker } from "./components/environmentmarker/EnvironmentMarker"
+export type {
+  EnvironmentMarkerProps,
+  MarkedEnvironment,
+} from "./components/environmentmarker/EnvironmentMarker"
 export { Fab } from "./components/fab/Fab"
 export type { FabProps } from "./components/fab/Fab"
 export { FieldList } from "./components/fieldlist/FieldList"

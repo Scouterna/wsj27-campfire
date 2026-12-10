@@ -1,0 +1,136 @@
+name: Release Apple
+
+# Releases the Apple shell when someone runs it, from main. A release is a GitHub Release
+# whose notes list every commit it covers.
+#
+# The version is worked out from the commits to apps/apple/ since the last
+# apple-v<version> tag, by the rule in the Versioning section of AGENTS.md (ADR 034).
+# When nothing since earns a version, the run says so and succeeds without making
+# anything.
+#
+# Nothing is built here. Building the shell needs macOS with Xcode, which this project
+# deliberately does not spend a runner on (ADR 009), so the release names the version and
+# its build number and the summary gives the command that builds it on a Mac. The build
+# number is the run number, which only grows, so a later release always installs over an
+# earlier one.
+#
+# A failed run is retried by running it again. The failed run created no release, and so
+# no tag, so it works out the same version.
+
+on:
+  workflow_dispatch:
+
+run-name: Release Apple from ${{ github.ref_name }}
+
+# Releases queue rather than race, because two runs in quick succession would otherwise
+# create the same tag twice. One in flight is never canceled, so a release is never left
+# half made.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Scoped to the job that needs it, because creating a release writes to the
+    # repository.
+    permissions:
+      contents: write
+    steps:
+      # A release from any other branch would tag a commit main never had, and the dev
+      # branch holds work that may never ship.
+      - name: Check the branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::A release runs from main only – this run is on ${GITHUB_REF_NAME}."
+          exit 1
+
+      # The whole history and every tag, because a shallow clone answers as though
+      # nothing was ever released.
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Node alone runs the release scripts – they read nothing but git, so there is
+      # nothing to install.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+
+      - name: Work out the version and the notes
+        id: version
+        run: |
+          set -euo pipefail
+
+          # The next version, or nothing when these commits earn none.
+          version="$(node scripts/release/next-version.ts apple)"
+          if [ -z "$version" ]; then
+            echo "The shell's commits since its last release earn no version – nothing to release."
+            echo "version=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "These commits earn version $version."
+
+          notes="${RUNNER_TEMP}/apple-v${version}.md"
+          node scripts/release/release-notes.ts apple > "$notes"
+
+          {
+            echo "notes=${notes}"
+            echo "version=${version}"
+          } >> "$GITHUB_OUTPUT"
+
+      # Creating the release creates the tag.
+      - name: Create the release
+        id: release
+        if: steps.version.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ steps.version.outputs.notes }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "apple-v${VERSION}" \
+            --repo "$REPO" \
+            --target "$SHA" \
+            --title "Apple ${VERSION}" \
+            --notes-file "$NOTES"
+          echo "Released apple-v${VERSION}."
+
+      # Always, so a failed run says how far it got.
+      - name: Summarize the release
+        if: always()
+        env:
+          BUILD: ${{ github.run_number }}
+          RELEASE_OUTCOME: ${{ steps.release.outcome }}
+          SHA: ${{ github.sha }}
+          VERSION: ${{ steps.version.outputs.version }}
+          VERSION_OUTCOME: ${{ steps.version.outcome }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Release Apple"
+            echo
+            if [ "$VERSION_OUTCOME" != "success" ]; then
+              echo "- **Version:** not worked out (${VERSION_OUTCOME:-skipped})"
+            elif [ -z "$VERSION" ]; then
+              echo "No version earned – no commit to the shell since its last release is a feature or a fix, so nothing was released."
+            else
+              echo "- **Version:** \`${VERSION}\`, build ${BUILD}"
+              echo "- **Release \`apple-v${VERSION}\`:** ${RELEASE_OUTCOME:-skipped}"
+              if [ "$RELEASE_OUTCOME" = "success" ]; then
+                echo
+                echo "Build it on a Mac from the release's tag, with Xcode signed in to an account on the development team in \`Shared.xcconfig\`, because a device build is signed. This builds prod; for staging, write \`Staging\` for \`Prod\` in the scheme and the configuration."
+                echo
+                echo "\`\`\`sh"
+                echo "git checkout apple-v${VERSION}"
+                echo "cd apps/apple"
+                echo "xcodebuild build -project Campfire.xcodeproj -scheme \"Campfire Prod\" -configuration \"Prod (Release)\" -destination 'generic/platform=iOS' -derivedDataPath .build -skipMacroValidation -skipPackagePluginValidation CAMPFIRE_VERSION_NUMBER=${VERSION} CAMPFIRE_BUILD_NUMBER=${BUILD} CAMPFIRE_BUILD_VERSION=${VERSION} CAMPFIRE_COMMIT=${SHA}"
+                echo "\`\`\`"
+              fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

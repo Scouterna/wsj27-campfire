@@ -7,6 +7,7 @@ Where the WSJ27 services run, how they reach Campfire, and the two neighbors bes
 - [The cluster](#the-cluster)
 - [Paths on one origin](#paths-on-one-origin)
 - [Deploying](#deploying)
+- [Staging](#staging)
 - [The CMS](#the-cms)
 - [Discord](#discord)
 
@@ -15,9 +16,9 @@ Where the WSJ27 services run, how they reach Campfire, and the two neighbors bes
 The services run on Scouterna's shared Kubernetes cluster in Azure, set up from the public `azure-webservices` repository. It is one cluster for many Scouterna projects, not a WSJ27 cluster.
 
 - **Ingress** is Traefik, with certificates from cert-manager and Let's Encrypt. Kong runs on the cluster too, so a manifest names `ingressClassName: traefik` or lands on the wrong controller.
-- **Cluster services** – ingress, certificates, the shared Postgres, monitoring, backups – are managed with ArgoCD from `azure-webservices`. A project's own workloads may be applied by hand instead, and commonly are.
-- **Secrets** reach the cluster through External Secrets Operator from Key Vault, with the Key Vault CSI driver kept as an opt-in fallback.
-- **Namespaces** – a project gets `<project>-dev` and `<project>-prod`, and occasionally `-staging`. The WSJ27 services use `proj-wsj27-dev` and `proj-wsj27-prod`; the CMS and the Discord bot run in a plain `wsj27` namespace.
+- **Cluster services** – ingress, certificates, the shared Postgres, monitoring, backups – are managed with ArgoCD from `azure-webservices`, which also registers each project's own workloads with ArgoCD.
+- **Secrets** reach the cluster through External Secrets Operator from Key Vault, with the Key Vault CSI driver kept as an opt-in fallback. The WSJ27 workloads commit theirs as sealed secrets beside the workloads instead, which only the cluster can decrypt.
+- **Namespaces** – a project gets `<project>-dev` and `<project>-prod`, and occasionally `-staging`. WSJ27 uses all three, `proj-wsj27-dev`, `proj-wsj27-staging`, and `proj-wsj27-prod`, each holding Campfire, the services, and the CMS. The Discord bots run in prod only.
 
 ## Paths on one origin
 
@@ -30,14 +31,24 @@ Campfire's environments all answer on one origin, and the back-end paths are the
 | `/services/cms`     | `wsj27-cms`, with the base path built into its image         |
 | `/services/handbok` | The public handbook, rewritten by the CMS onto its own pages |
 
-The dev origin is `campfire.wsj27.scouterna.net`, the staging origin `staging.campfire.wsj27.se`, and the prod origin `campfire.wsj27.se`. Staging has no back-end of its own – its ingress routes to the prod services and ScoutID's production realm. Locally, Caddy stands in for the ingress with the same rules.
+The dev origin is `campfire.wsj27.scouterna.net`, the staging origin `campfire.staging.wsj27.scouterna.net`, and the prod origin `campfire.wsj27.se`. Locally, Caddy stands in for the ingress with the same rules.
 
 ## Deploying
 
 - **Images** are built and published by each repository's workflow on a push. The workflows build images and do not run tests.
-- **The services** follow a branch model: work merges into `dev`, which publishes a `:dev` image, then `dev` into `main`. Rolling a new image out to the cluster is a manual step.
-- **The CMS and the Discord bot** keep their Kubernetes manifests in their own repositories and pin images by commit SHA, never `latest`, so a rollback is unambiguous.
-- **The web image** moves through three tags: `:dev` is built from Campfire's `dev` branch, `:staging` follows every release, and `:prod` moves by promotion (Campfire's ADRs 035 and 038).
+- **What runs** is applied by ArgoCD from the private `wsj27-infra` repository, one directory of manifests per environment. The application repositories only publish images, and none of them holds credentials for the cluster.
+- **Dev** follows each app's `:dev` image through ArgoCD's image updater, so a push to an app's `dev` branch reaches the dev site within minutes. The CMS has no `:dev` image and is pinned in dev too. Dev does not self-heal, so a hand edit lasts until the next sync.
+- **Staging and prod** pin an exact version of every app, never a moving tag, because ArgoCD cannot see a tag move. A release is pinned on staging first, tried there, and the same pin is then copied to prod, so prod runs the image staging ran. Both self-heal, so the repository is the truth and a hand edit is reverted.
+- **The services** follow a branch model: work merges into `dev`, which publishes a `:dev` image, then `dev` into `main`, where a release is tagged and then pinned.
+- **The web image** is published as `:dev` from Campfire's `dev` branch, as `:main` and `:sha-<short>` from its `main`, and as `:<version>` when someone runs its release (Campfire's ADR 043). Nothing moves a `:staging` or `:prod` tag.
+
+## Staging
+
+Staging is prod without its side effects – the step before prod, and where members of the contingent management team accept a release.
+
+- **Its own copy of everything.** The auth service, the participants and cases services, and the CMS run again in staging's own namespace, at the versions pinned for staging.
+- **Prod's real data, kept in.** The participants service reads the same real Scoutnet project as prod, with no write key, so every write stays in its overlay and reads back only in staging. Sign-in goes through ScoutID's production realm. The CMS serves a copy of prod's content, refreshed for each round. Cases are synthetic and never copied from prod. Nothing that would reach the outside world – Discord messages, email – leaves staging.
+- **Up only for a round.** Between acceptance rounds staging is scaled to zero pods, so it answers nothing; its data and the overlay survive the scale-down.
 
 ## The CMS
 

@@ -4,8 +4,8 @@
 <p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-09-15" /></p>
 :::
 
-::: warning Later records added to this
-[ADR 035](035-promote-the-web-by-moving-environment-tags.md) added `promote_*` and [ADR 038](038-run-the-dev-branch-on-dev-and-every-release-on-staging.md) added `preview_*`, and the list of kinds below includes both.
+::: warning Later records moved part of this
+[ADR 038](038-run-the-dev-branch-on-dev-and-every-release-on-staging.md) added `preview_*`, and the list of kinds below includes it. [ADR 043](043-release-on-demand-and-let-the-infrastructure-repository-pin-staging-and-prod.md) has the web and the shells release only when someone starts them, and retires `promote_*` with the record that added it, so `release_*` runs on a merge to `main` only for the skills and the guidebook, and the preview it runs on `main` finishes rather than canceling when superseded.
 :::
 
 ## Context

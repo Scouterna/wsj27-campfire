@@ -17,10 +17,10 @@ options:
 attributes:
   BuildIndependentTargetsInParallel: true
 
-# The environments differ in one setting, the origin the shell loads the web application
-# from, which each environment's xcconfig sets. A configuration is an environment crossed
-# with a build type, and XcodeGen's configVariants turn them into one scheme per
-# environment.
+# The environments differ in the origin the shell loads the web application from, and in
+# the name the shell shows beside it so a tester knows which one they hold, which each
+# environment's xcconfig sets. A configuration is an environment crossed with a build
+# type, and XcodeGen's configVariants turn them into one scheme per environment.
 configs:
   Local (Debug): debug
   Local (Release): release
@@ -92,6 +92,9 @@ targets:
         # Read by Config.swift, and the one place the address of the web application
         # appears.
         Campfire:
+          BuildVersion: $(CAMPFIRE_BUILD_VERSION)
+          Commit: $(CAMPFIRE_COMMIT)
+          Environment: $(CAMPFIRE_ENVIRONMENT)
           WebOrigin: $(CAMPFIRE_WEB_ORIGIN)
 
         # The contingent's display face, for the navigation bar's large title.

@@ -17,9 +17,11 @@
     color: var(--color-ink);
 
     /* Pinned to the bottom edge, with a strip of the page left showing above it so it
-       reads as lifted over the page and clears the notch. */
+       reads as lifted over the page and clears the notch and the environment marker. */
     margin: auto 0 0;
-    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--spacing-section));
+    max-height: calc(
+      100dvh - var(--environment-marker-block) - var(--safe-area-top) - var(--spacing-section)
+    );
     max-width: none;
     overflow: hidden;
     padding: 0;

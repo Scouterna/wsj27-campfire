@@ -1,7 +1,7 @@
 # The dev environment's containers: Caddy as the front door, the real wsj27-auth-api
 # against the real ScoutID, the real project API, and the web application's own dev
 # server. Serves http://localhost:8000, the same origin every environment serves, so
-# the browser and the shells never know which one is running.
+# the browser and the shells cannot tell which one is running.
 #
 # `pnpm start:dev` generates the signing key the auth service reads and brings this up;
 # the credentials in the .env beside this file are yours to write. The prod environment
@@ -133,6 +133,11 @@ services:
     # frees the port with the host tooling in scripts/start/helpers.sh, which inside a
     # container finds pid 1 listening and tries to stop the container it is running in.
     command: sh -c "corepack enable && pnpm install --frozen-lockfile --store-dir /campfire/node_modules/.pnpm-store && pnpm --filter @scouterna/wsj27-campfire-web start"
+    # The build the page names, worked out on the host by the start script, because the
+    # container has no git to ask.
+    environment:
+      CAMPFIRE_VERSION: ${CAMPFIRE_VERSION:-}
+      CAMPFIRE_COMMIT: ${CAMPFIRE_COMMIT:-}
     volumes:
       - ../../..:/campfire
       - web_root_modules:/campfire/node_modules

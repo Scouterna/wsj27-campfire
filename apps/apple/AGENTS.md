@@ -6,7 +6,7 @@ The shell is thin by rule. It owns what a webview cannot reach – the tab bar, 
 
 ## Not built yet
 
-The bridge, the tabs, the identity sheet, and theming are the design below, not code. `App.swift` draws one localized word, and `test-ui/` launches the shell and waits for it. Build toward the design rather than around the stub.
+The bridge, the tabs, the identity sheet, and theming are the design below, not code. `App.swift` draws the app's name with its environment, version, and commit under it, and `test-ui/` launches the shell and waits for it. Build toward the design rather than around the stub.
 
 ## Layout
 
@@ -29,17 +29,19 @@ apps/apple/
 `project.yml` is the source; `Campfire.xcodeproj` is generated from it and committed, so a fresh clone builds with Xcode alone ([ADR 020](../../docs/decisions/020-generate-the-xcode-project-with-xcodegen.md)).
 
 - **Never hand-edit the project file.** Edit `project.yml` and run `pnpm generate:apple`; the next generation throws a hand edit away.
-- A new file under `src/`, `test/`, or `test-ui/` needs no regeneration, because the project lists directories. A new target, scheme, configuration, or build setting does.
+- A new file under `src/`, `test/`, or `test-ui/` needs a regeneration, because the project lists every file. So does a new target, scheme, configuration, or build setting.
 - Each environment is a configuration crossed with Debug and Release, and XcodeGen turns them into the **Campfire Local**, **Campfire Dev**, **Campfire Staging**, and **Campfire Prod** schemes. The scripts name the scheme they want rather than relying on the selection.
 
-## Schemes are origins
+## Schemes are origins and environments
 
-The schemes set one thing, `CAMPFIRE_WEB_ORIGIN`, in `Local.xcconfig`, `Dev.xcconfig`, `Staging.xcconfig`, and `Prod.xcconfig`, each including `Shared.xcconfig`. It reaches the app through the generated `Info.plist` and is read once by `Config.swift`. Nothing else in the app carries an address, and the shell never knows which environment runs behind it ([ADR 012](../../docs/decisions/012-run-campfire-in-three-environments-on-one-origin.md)).
+The schemes set `CAMPFIRE_WEB_ORIGIN` and `CAMPFIRE_ENVIRONMENT`, in `Local.xcconfig`, `Dev.xcconfig`, `Staging.xcconfig`, and `Prod.xcconfig`, each including `Shared.xcconfig`. They reach the app through the generated `Info.plist` and are read once by `Config.swift`. Nothing else in the app carries an address ([ADR 012](../../docs/decisions/012-run-campfire-in-three-environments-on-one-origin.md)), and the environment only names the build on screen – nothing branches on it ([ADR 044](../../docs/decisions/044-show-the-environment-from-the-host-name.md)).
 
 - One bundle identifier across all of them, so they replace each other on a device – the accepted cost of one identity.
 - `//` starts a comment in an xcconfig, so a URL's `//` is written `/$()/`.
 - The local origin is spelled `localhost` – not `127.0.0.1` or a LAN address – because cookies do not cross between spellings of one machine, and ScoutID returns only to the registered host name.
-- The version is the shell's own, from the commits that touch `apps/apple/` ([ADR 034](../../docs/decisions/034-version-each-artifact-from-its-own-commits.md)). `Shared.xcconfig` holds `0.0.0` and build `1` as placeholders no release edits; a release passes `CAMPFIRE_VERSION_NUMBER` and `CAMPFIRE_BUILD_NUMBER` to `xcodebuild`.
+- Staging loads `https://campfire.staging.wsj27.scouterna.net`, which answers only during an acceptance round.
+- Every build but prod's is to draw the environment marker natively, as a line across the top with a tab naming the environment, in the web marker's tone colors ([ADR 044](../../docs/decisions/044-show-the-environment-from-the-host-name.md)). The stub names its environment in text instead.
+- The version is the shell's own, from the commits that touch `apps/apple/` ([ADR 034](../../docs/decisions/034-version-each-artifact-from-its-own-commits.md)). `scripts/apple/build.sh`, behind `build:apple:*` and `start:apple`, passes the build version – `2026.22.0`, or `2026.22.0+3` between releases – as `CAMPFIRE_BUILD_VERSION`, its release alone as `CAMPFIRE_VERSION_NUMBER` because the bundle's version must be numeric, and the commit as `CAMPFIRE_COMMIT`; `CAMPFIRE_BUILD_NUMBER` in its environment becomes the build number. Without them `Shared.xcconfig` makes the build `0.0.0` build `1` from an `unknown` commit, because the build never reads git.
 
 ## The bridge
 

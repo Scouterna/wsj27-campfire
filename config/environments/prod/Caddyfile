@@ -3,7 +3,7 @@
 # than a dev server pretending to be one. The back-end is whatever containers are up.
 #
 # The front doors all serve http://localhost:8000, so the web application and
-# the shells never know which environment is running.
+# the shells cannot tell which of them is running.
 #
 # One Caddy config per way Campfire is served, one folder per environment:
 #   local/Caddyfile       `pnpm start:local`, the mock back-end

@@ -150,10 +150,16 @@ function boxOver(rect: DOMRect): Box {
 }
 
 /**
- * The box of a fixed element that covers the viewport, which follows the viewport when
- * a chrome resizes it mid-way.
+ * The box of a fixed element that covers the viewport below the environment marker's
+ * line, where the stylesheet rests it, which follows the viewport when a chrome resizes
+ * it mid-way.
  */
-const screenBox: Box = { height: "100%", left: "0px", top: "0px", width: "100%" }
+const screenBox: Box = {
+  height: "calc(100% - var(--environment-marker-block, 0px))",
+  left: "0px",
+  top: "var(--environment-marker-block, 0px)",
+  width: "100%",
+}
 
 /**
  * A fixed element's position and size, each as a CSS length.

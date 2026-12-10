@@ -1,4 +1,6 @@
 #include "config/Shared.xcconfig"
 
-// The deployed staging build of the web application.
-CAMPFIRE_WEB_ORIGIN = https:/$()/staging.campfire.wsj27.se
+// The web application staging runs during an acceptance round, against its own copy of
+// the services and prod's real data.
+CAMPFIRE_WEB_ORIGIN = https:/$()/campfire.staging.wsj27.scouterna.net
+CAMPFIRE_ENVIRONMENT = staging

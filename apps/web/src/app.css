@@ -20,6 +20,26 @@
 }
 
 @layer component {
+  /* --- The environment marker ---
+     Pinned over the top edge in the top layer, above every piece of chrome and every
+     popover, and below only a modal dialog. Everything else starts below its line:
+     the document is pushed down by the block it takes, and a jump to an anchor stops short
+     of it. On prod there is no marker, the block is zero, and none of this moves a
+     thing. */
+
+  .environment-marker {
+    inset: 0 0 auto;
+    position: fixed;
+  }
+
+  html {
+    scroll-padding-top: var(--environment-marker-block);
+  }
+
+  #root {
+    padding-top: var(--environment-marker-block);
+  }
+
   /* --- Browser chrome ---
      What each bar looks like is the ui library's; where it sits is decided here. The
      placement rules are scoped under .shell because a component's own stylesheet
@@ -29,7 +49,7 @@
      scrolls under them, and below the menus and the page's floating action. */
   .shell .topbar {
     position: sticky;
-    top: 0;
+    top: var(--environment-marker-block);
     z-index: 2;
   }
 
@@ -40,7 +60,7 @@
        page slides as the root, whose paper is the body's, so it needs neither – and
        a page made viewport-tall there would scroll by the native bars' height. */
     background: var(--color-paper);
-    min-height: 100dvh;
+    min-height: calc(100dvh - var(--environment-marker-block));
   }
 
   /* The screen's own blocks – loose fragments – as one column under the heading,
@@ -146,7 +166,7 @@
       display: grid;
       grid-template-columns: 250px minmax(0, 1fr);
       grid-template-rows: 100%;
-      height: 100dvh;
+      height: calc(100dvh - var(--environment-marker-block));
     }
 
     .shell .sidemenu {
@@ -184,7 +204,7 @@
        between two equal breaths. */
     .shell .outline {
       margin: 76px var(--spacing-section) 0 calc(var(--spacing-card) * 2);
-      max-height: calc(100dvh - 96px);
+      max-height: calc(100dvh - var(--environment-marker-block) - 96px);
       overflow-y: auto;
     }
   }
@@ -298,6 +318,10 @@
   .outline {
     view-transition-name: outline;
   }
+
+  .environment-marker {
+    view-transition-name: environment-marker;
+  }
 }
 
 /* The chrome always paints above the sliding page, so a swoosh passes under the bars
@@ -390,6 +414,24 @@ html[data-nav="back"]:not([data-vt-new], [data-crumb-off]) {
   animation-duration: 300ms;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0.35, 1);
   z-index: 3;
+}
+
+/* The marker is the same on both sides of every navigation, so it neither moves nor
+   fades, and it stays over everything that does – the morphing crumb included, as it
+   stays over the page itself. Only the new snapshot is shown, because two identical
+   ones blended with no fade between them would paint the band brighter for the
+   length of the transition. */
+::view-transition-group(environment-marker) {
+  animation: none;
+  z-index: 4;
+}
+
+::view-transition-old(environment-marker) {
+  display: none;
+}
+
+::view-transition-new(environment-marker) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

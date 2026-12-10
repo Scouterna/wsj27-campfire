@@ -147,9 +147,12 @@ export default defineConfig({
       exclude: [
         // It starts a server and has no behavior of its own to assert.
         "tools/mock/src/main.ts",
-        // Its test runs it as a subprocess inside a throwaway repository, where coverage
-        // cannot see it; the rule it drives is covered directly.
+        // The command-line entry points. Their tests run them as subprocesses inside a
+        // throwaway repository, where coverage cannot see them; what they drive is
+        // covered directly.
+        "scripts/release/build-version.ts",
         "scripts/release/next-version.ts",
+        "scripts/release/release-notes.ts",
         // A component, proved by the Playwright walks rather than a unit test – like
         // every component outside the denominator.
         "libraries/utils/src/roles/RolesProvider.tsx",

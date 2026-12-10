@@ -6,7 +6,7 @@ The shell is thin by rule. It owns what a webview cannot reach – the tab bar, 
 
 ## Not built yet
 
-The bridge, the tabs, the identity sheet, and theming are the design below, not code. `MainActivity.kt` draws one centered word, and `test-ui/` holds a launch-only test that proves the activity reaches `RESUMED`. Build toward the design rather than around the stub.
+The bridge, the tabs, the identity sheet, and theming are the design below, not code. `MainActivity.kt` draws the app's name with its environment, version, and commit under it, and `test-ui/` holds a launch-only test that proves the activity reaches `RESUMED`. Build toward the design rather than around the stub.
 
 ## Layout
 
@@ -26,16 +26,18 @@ apps/android/
 - Build output goes to `.build/`. Gradle still writes the root project's problems report to `build/`, which is why git and Prettier ignore that directory separately.
 - The package is `se.scouterna.campfire`, on JDK 21 bytecode; the SDK levels are in `config/app/build.gradle.kts`.
 
-## Flavors are origins
+## Flavors are origins and environments
 
-The `local`, `dev`, `staging`, and `prod` flavors set one thing, `CAMPFIRE_WEB_ORIGIN`, read once by `Config.kt`. Nothing else in the app carries an address, and the shell never knows which environment runs behind it ([ADR 012](../../docs/decisions/012-run-campfire-in-three-environments-on-one-origin.md)).
+The `local`, `dev`, `staging`, and `prod` flavors set `CAMPFIRE_WEB_ORIGIN` and `CAMPFIRE_ENVIRONMENT`, read once by `Config.kt`. Nothing else in the app carries an address ([ADR 012](../../docs/decisions/012-run-campfire-in-three-environments-on-one-origin.md)), and the environment only names the build on screen – nothing branches on it ([ADR 044](../../docs/decisions/044-show-the-environment-from-the-host-name.md)).
 
 - One `applicationId` across all of them, so they replace each other on a device – the accepted cost of one identity.
 - `local` is the default, so `assemble` and the IDE's run button mean what `pnpm start:android` means.
 - The local flavor reaches the host through the `adb reverse` tunnel `scripts/android/start.sh` opens, never the emulator's `10.0.2.2` alias. Cookies do not cross between spellings of one machine, and ScoutID returns only to the registered host name.
+- Staging loads `https://campfire.staging.wsj27.scouterna.net`, which answers only during an acceptance round.
 - `assets/xml/network_security_config.xml` permits cleartext for `localhost` and `10.0.2.2` alone, because the development server speaks it.
+- Every build but prod's is to draw the environment marker natively, as a line across the top with a tab naming the environment, in the web marker's tone colors ([ADR 044](../../docs/decisions/044-show-the-environment-from-the-host-name.md)). The stub names its environment in text instead.
 - The prod flavor is a debuggable build with no signing configuration, and how Campfire reaches a device is undecided.
-- The version is the shell's own, from the commits that touch `apps/android/` ([ADR 034](../../docs/decisions/034-version-each-artifact-from-its-own-commits.md)). The `campfire.version` and `campfire.build` Gradle properties default to `0.0.0` and build `1` as placeholders no release edits; a release passes both to Gradle.
+- The version is the shell's own, from the commits that touch `apps/android/` ([ADR 034](../../docs/decisions/034-version-each-artifact-from-its-own-commits.md)). `scripts/android/build.sh`, behind `build:android:*` and `start:android`, passes the build version – `2026.22.0`, or `2026.22.0+3` between releases – as `campfire.version` and the commit as `campfire.commit`; `CAMPFIRE_BUILD_NUMBER` in its environment becomes `campfire.build`. Without them the build is `0.0.0` build `1`, and the commit is asked of git.
 
 ## The bridge
 

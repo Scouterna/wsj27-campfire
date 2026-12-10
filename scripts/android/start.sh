@@ -12,7 +12,6 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 cd "$here/../../apps/android"
 
-environment=Local
 # The stack has to be up – a shell that opens on a blank webview says nothing about
 # which side is missing.
 if ! curl -s -o /dev/null --max-time 2 http://localhost:8000/; then
@@ -37,5 +36,5 @@ namespace=$(sed -n 's/^ *namespace = "\(.*\)"/\1/p' config/app/build.gradle.kts)
 
 # ANDROID_SERIAL scopes the Gradle install to the resolved device; without it, the
 # install task targets every connected device.
-ANDROID_SERIAL="$serial" ./gradlew "install${environment}Debug"
+ANDROID_SERIAL="$serial" sh "$here/build.sh" local install
 adb -s "$serial" shell am start -n "$namespace/$namespace.MainActivity"

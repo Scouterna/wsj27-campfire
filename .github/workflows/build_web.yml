@@ -3,7 +3,7 @@ name: Build web
 # Builds the web application on every pull request, so a change that does not
 # compile or bundle fails the pull request rather than a deploy – and the image,
 # without publishing it, when the files it is made from changed, so a broken
-# Dockerfile fails here rather than in release_web.yml after the merge.
+# Dockerfile fails here rather than in preview_web.yml after the merge.
 #
 # Filtered inside the job rather than by `on: paths:`. A workflow skipped by a
 # path filter reports no status, and a required check waits on that status
@@ -26,7 +26,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     # Room for the image build, which installs and builds the workspace a second
-    # time inside Docker – the same ceiling as release_web.yml.
+    # time inside Docker – the same ceiling as preview_web.yml.
     timeout-minutes: 20
     steps:
       # Everything the bundle and the image are made from, and this workflow.
@@ -50,7 +50,7 @@ jobs:
                      --jq '.[].filename')"
 
           if printf '%s\n' "$files" \
-             | grep -qE '^(apps/web/|modules/|libraries/|config/vite/|config/storybook/|config/environments/prod/Dockerfile$|config/environments/prod/image\.Caddyfile$|\.dockerignore$|tsconfig\.json$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.tool-versions$|\.github/workflows/build_web\.yml$)'; then
+             | grep -qE '^(apps/web/|modules/|libraries/|config/vite/|config/storybook/|scripts/release/|config/environments/prod/Dockerfile$|config/environments/prod/image\.Caddyfile$|\.dockerignore$|tsconfig\.json$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.tool-versions$|\.github/workflows/build_web\.yml$)'; then
             echo "web=true" >> "$GITHUB_OUTPUT"
           else
             echo "web=false" >> "$GITHUB_OUTPUT"
@@ -99,8 +99,8 @@ jobs:
         if: steps.changed.outputs.image == 'true'
         uses: docker/setup-buildx-action@v3
 
-      # The same build release_web.yml runs, stopped short of the registry. It
-      # reads the cache the releases on main write, so the install layer is
+      # The same build preview_web.yml runs, stopped short of the registry. It
+      # reads the cache the builds on main write, so the install layer is
       # reused, and writes none of its own – a pull request's layers are not
       # worth keeping.
       - name: Build the image

@@ -41,10 +41,11 @@
       min-height: min(56vh, 450px);
     }
 
-    /* Full screen, it covers the viewport edge to edge. */
+    /* Full screen, it covers the viewport edge to edge below the environment marker's
+       line. */
     &:popover-open {
       border-radius: 0;
-      inset: 0;
+      inset: var(--environment-marker-block) 0 0;
       margin: 0;
       position: fixed;
     }
@@ -52,13 +53,16 @@
     /* From the moment it starts growing until it starts shrinking, what sits at its edges
        keeps clear of what the device draws over them – and by a margin of its own where
        the device reports nothing, as an immersive Android webview does with its bars
-       hidden, because a rounded corner and a bar swiped back in still cover the edge. */
+       hidden, because a rounded corner and a bar swiped back in still cover the edge.
+       The top also clears the environment marker's tab, which hangs over the element. */
     &[data-fills-screen] {
       --unit-map-safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--spacing-stack));
       --unit-map-safe-left: max(env(safe-area-inset-left, 0px), var(--spacing-stack));
       --unit-map-safe-right: max(env(safe-area-inset-right, 0px), var(--spacing-stack));
       --unit-places-safe-right: max(env(safe-area-inset-right, 0px), var(--spacing-stack));
-      --unit-places-safe-top: max(env(safe-area-inset-top, 0px), var(--spacing-group));
+      --unit-places-safe-top: calc(
+        max(var(--safe-area-top), var(--spacing-group)) + var(--environment-marker-tab, 0px)
+      );
     }
 
     /* No backdrop, because the map covers the screen on its own. In a shell's webview

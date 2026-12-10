@@ -8,7 +8,7 @@ The presentation layer is everything a person sees. A module's `ui/` holds three
 | **Widget** | Appears on another module's screen, placed by id               |
 | **Hook**   | Supplies the state – the query, the derivation, the formatting |
 
-A screen does not fetch, validate, or know which environment it runs in. The split is what makes behavior testable without a browser: a hook can be exercised on its own, and a screen that formats nothing and decides nothing has little left worth a unit test. Screens are proven by walking them instead ([UI tests](../../testing/ui)).
+A screen does not fetch, validate, or behave differently by the environment it runs in. The split is what makes behavior testable without a browser: a hook can be exercised on its own, and a screen that formats nothing and decides nothing has little left worth a unit test. Screens are proven by walking them instead ([UI tests](../../testing/ui)).
 
 ## Screens
 
