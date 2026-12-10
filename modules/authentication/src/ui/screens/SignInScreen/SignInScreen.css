@@ -18,7 +18,7 @@
     background: #fff;
     display: flex;
     flex-direction: column;
-    min-height: 100dvh;
+    min-height: calc(100dvh - var(--environment-marker-block));
   }
 
   .sign-in-hero {
@@ -27,7 +27,7 @@
     display: flex;
     height: 46dvh;
     justify-content: center;
-    padding: calc(40px + env(safe-area-inset-top)) 34px 28px;
+    padding: calc(40px + var(--safe-area-top)) 34px 28px;
   }
 
   /* The hero gives the mark the width of a poster, not the default a bar-sized surface

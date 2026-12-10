@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest"
 
-import { bumpOf, compareVersions, formatVersion, nextVersion, parseVersion } from "./version.ts"
+import {
+  buildVersion,
+  bumpOf,
+  compareVersions,
+  formatVersion,
+  isBuildVersion,
+  nextVersion,
+  parseVersion,
+} from "./version.ts"
 
 const released = { feature: 8, patch: 1, year: 2026 }
 
@@ -143,4 +151,30 @@ describe("the order of versions", () => {
 
     expect(sorted).toEqual(["2026.9.0", "2026.9.3", "2026.10.0", "2027.1.0"])
   })
+})
+
+describe("the version a build carries", () => {
+  it("is the release itself when no counted commit follows it", () => {
+    expect(buildVersion({ count: 0, last: released })).toBe("2026.8.1")
+  })
+
+  it("names the release and how many counted commits follow it", () => {
+    expect(buildVersion({ count: 3, last: released })).toBe("2026.8.1+3")
+  })
+
+  it("builds on 0.0.0 before the first release", () => {
+    expect(buildVersion({ count: 0, last: undefined })).toBe("0.0.0")
+    expect(buildVersion({ count: 12, last: undefined })).toBe("0.0.0+12")
+  })
+
+  it.each(["2026.22.0", "2026.22.0+3", "0.0.0+12"])("accepts %j", (text) => {
+    expect(isBuildVersion(text)).toBe(true)
+  })
+
+  it.each(["2026.22.0+0", "2026.22.0+03", "2026.22.0+", "2026.022.0", "unknown", ""])(
+    "rejects %j",
+    (text) => {
+      expect(isBuildVersion(text)).toBe(false)
+    },
+  )
 })

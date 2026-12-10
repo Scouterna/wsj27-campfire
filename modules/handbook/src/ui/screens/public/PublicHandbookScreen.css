@@ -10,7 +10,7 @@
     flex-direction: column;
     gap: var(--spacing-group);
     justify-content: center;
-    min-height: 100dvh;
+    min-height: calc(100dvh - var(--environment-marker-block));
   }
 
   /* The page: the paper the application reads on, as wide as its reading measure and
@@ -20,7 +20,7 @@
     box-sizing: border-box;
     margin-inline: auto;
     max-width: calc(858px + 250px + var(--spacing-card) * 4);
-    min-height: 100dvh;
+    min-height: calc(100dvh - var(--environment-marker-block));
     padding: clamp(20px, 5vw, 48px) var(--spacing-container) 120px;
   }
 
@@ -129,10 +129,10 @@
        more pages than the window has room for. */
     .public-outline {
       display: block;
-      max-height: calc(100dvh - var(--spacing-section) * 2);
+      max-height: calc(100dvh - var(--environment-marker-block) - var(--spacing-section) * 2);
       overflow-y: auto;
       position: sticky;
-      top: var(--spacing-section);
+      top: calc(var(--environment-marker-block) + var(--spacing-section));
     }
 
     .public-tools {

@@ -4,6 +4,10 @@
 <p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-10-09" /></p>
 :::
 
+::: warning A later record moved part of this
+[ADR 043](043-release-on-demand-and-let-the-infrastructure-repository-pin-staging-and-prod.md) retires `:staging` and its deployment, since staging runs the version pinned in the infrastructure repository, moves the staging site and the shells' staging builds to `campfire.staging.wsj27.scouterna.net`, and has a dev build name `<last>+<n>` rather than `0.0.0`. `:dev` from the `dev` branch stands, and `preview_*` now also publishes `:main` and `:sha-<short>` from `main`, where a build in flight is not canceled.
+:::
+
 ## Context
 
 [ADR 035](035-promote-the-web-by-moving-environment-tags.md) had dev follow every release, so the only way to show someone an idea running was to merge it. An idea that may never ship should not need a version, and a release should still be tried somewhere before prod.

@@ -12,4 +12,14 @@ struct ConfigTests {
     #expect(Config.webOrigin.scheme == "http")
     #expect(Config.webOrigin.host() == "localhost")
   }
+
+  @Test
+  func `reads the environment the scheme names`() {
+    #expect(Config.environment == .local)
+  }
+
+  @Test
+  func `reads a commit, whether passed in or left unknown`() {
+    #expect(Config.commit.wholeMatch(of: /unknown|[0-9a-f]{40}/) != nil, "\(Config.commit)")
+  }
 }

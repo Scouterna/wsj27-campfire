@@ -11,6 +11,13 @@
   gap: 16px;
 }
 
+/* Markers one under another, far enough apart that each tab hangs clear of the next
+   line. */
+.story-environment-markers {
+  gap: 40px;
+  padding-block-end: 24px;
+}
+
 /* A component shown at the width the product gives it – a phone's content column – so
    the shapes read true rather than stretching across the canvas. */
 .story-column {

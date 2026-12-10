@@ -1,75 +1,72 @@
 name: Release web
 
-# Packages the web application as a container image and publishes it to the GitHub
-# Container Registry, so a deployment has something to pull.
+# Releases the web application when someone runs it, from main. A release is an image
+# in the GitHub Container Registry and a GitHub Release whose notes list every commit
+# it covers.
 #
-# The version is worked out from the commits since the last web-v<version> tag, by the
-# rule in the Versioning section of AGENTS.md (ADR 034). A merge that earns a version
-# publishes :<version>, creates the tag web-v<version>, and then moves :staging to that
-# image, so staging follows every version and only ever a version that finished
-# releasing (ADR 038).
+# The version is worked out from the web's commits since the last web-v<version> tag, by
+# the rule in the Versioning section of AGENTS.md (ADR 034). When nothing since earns a
+# version, the run says so and succeeds without making anything.
 #
-# Moving :staging is a job of its own in the staging environment, so every move is a
-# deployment linking to the site staging serves, and a merge that earns no version
-# records none.
+# Nothing here deploys or names an environment. Staging and prod run the version the
+# infrastructure repository pins, so a release only offers a version to pin. :main and
+# :sha-<short> come from preview_web.yml on every push to main, released or not.
 #
-# Every merge also publishes :main and :sha-<short>, whether or not it earned a version.
-# Those are for rollback and for running a specific commit by hand; the version tags are
-# what a real deployment pins. :dev is built from the dev branch by preview_web.yml, and
-# :prod moves only through promote_web.yml.
-#
-# Nothing here deploys. Moving a tag restarts nothing, and how the cluster notices a
-# moved tag is settled with the people who run it.
-#
-# Also runnable by hand, to retry a release that failed. A retry runs every step again,
-# and because the failed run created no tag, it works out the same version and
-# overwrites whatever :<version> the failed run left behind.
+# A failed run is retried by running it again. Because the failed run created no
+# release, and so no tag, it works out the same version and overwrites whatever
+# :<version> the failed run left behind.
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "apps/web/**"
-      - "modules/**"
-      - "libraries/**"
-      - "config/vite/**"
-      - "config/environments/prod/Dockerfile"
-      - "config/environments/prod/image.Caddyfile"
-      - "tsconfig.json"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".tool-versions"
-      - ".dockerignore"
-      - ".github/workflows/release_web.yml"
   workflow_dispatch:
 
-# Releases queue rather than race, because two merges in quick succession would
-# otherwise create the same tag twice. One in flight is never canceled, because a
-# canceled release can leave a tag without its image, or an image without its tag.
+run-name: Release web from ${{ github.ref_name }}
+
+# Releases queue rather than race, because two runs in quick succession would otherwise
+# create the same tag twice. One in flight is never canceled, because a canceled release
+# can leave an image without its release.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
   release:
-    # An amd64 runner, because the image is built for amd64 and only for amd64 – the
-    # cluster's platform (ADR 026). The Dockerfile's build stage runs on the runner's own
-    # platform whatever the target, so nothing here runs under emulation either way.
+    # An amd64 runner, for the same reason as preview_web.yml – the image is built for the
+    # cluster's platform only, and the build stage runs natively.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # Scoped to the job that needs it – packages to publish the image, contents to create
-    # the version tag.
+    # the release and its tag, and actions to see whether the commit's preview is done.
     permissions:
+      actions: read
       contents: write
       packages: write
-    # What the staging job needs to move :staging, and to say how to move it by hand.
-    outputs:
-      digest: ${{ steps.build.outputs.digest }}
-      image: ${{ steps.version.outputs.image }}
-      version: ${{ steps.version.outputs.version }}
     steps:
+      # A release from any other branch would tag a commit main never had, and the dev
+      # branch holds work that may never ship.
+      - name: Check the branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::A release runs from main only – this run is on ${GITHUB_REF_NAME}."
+          exit 1
+
+      # Both publish :sha-<short> for this commit, and a preview of main that finished
+      # after the release would overwrite the release's image with the build version. A
+      # preview of dev publishes only :dev, so it is no reason to refuse. Refused rather
+      # than waited for, because a release that sits in a queue is easy to forget.
+      - name: Check the commit's preview has finished
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          running="$(gh run list --repo "$REPOSITORY" --workflow preview_web.yml --branch main --commit "$SHA" \
+                       --json status --jq '[.[] | select(.status != "completed")] | length')"
+          if [ "$running" != "0" ]; then
+            echo "::error::The preview of ${SHA} has not finished – run the release again once it has."
+            exit 1
+          fi
+
       # The whole history and every tag, because a shallow clone answers as though
       # nothing was ever released.
       - name: Check out the repository
@@ -77,14 +74,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Node alone runs next-version.ts – it reads nothing but git and this workflow,
-      # so there is nothing to install.
+      # Node alone runs the release scripts – they read nothing but git, so there is
+      # nothing to install.
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .tool-versions
 
-      - name: Work out the version and the tags
+      - name: Work out the version and the notes
         id: version
         env:
           REPOSITORY: ${{ github.repository }}
@@ -94,47 +91,48 @@ jobs:
 
           # The next version, or nothing when these commits earn none.
           version="$(node scripts/release/next-version.ts web)"
+          if [ -z "$version" ]; then
+            echo "The web's commits since its last release earn no version – nothing to release."
+            echo "version=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "These commits earn version $version."
+
+          notes="${RUNNER_TEMP}/web-v${version}.md"
+          node scripts/release/release-notes.ts web > "$notes"
 
           # A registry path is lowercase; a GitHub owner is not necessarily.
           image="ghcr.io/$(printf '%s' "$REPOSITORY" | tr '[:upper:]' '[:lower:]')"
 
-          # Always published, version or not – a moving pointer at main, and an
-          # immutable one at this exact commit.
-          tags="${image}:main
-          ${image}:sha-$(printf '%s' "$SHA" | cut -c1-7)"
-
-          if [ -n "$version" ]; then
-            echo "These commits earn version $version."
-            tags="${tags}
-          ${image}:${version}"
-          else
-            echo "These commits earn no version – publishing main and sha tags only."
-          fi
-
           {
             echo "image=${image}"
+            echo "notes=${notes}"
             echo "version=${version}"
             echo "tags<<EOF"
-            printf '%s\n' "$tags" | sed 's/^[[:space:]]*//'
+            echo "${image}:${version}"
+            echo "${image}:sha-$(printf '%s' "$SHA" | cut -c1-7)"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up Buildx
+        if: steps.version.outputs.version != ''
         uses: docker/setup-buildx-action@v3
 
       - name: Sign in to the registry
+        if: steps.version.outputs.version != ''
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # The install layer is the expensive one, and the Dockerfile is laid out so a
-      # source change reuses it. The cache carries that across runs, where a runner
-      # starts with nothing. An empty version is passed as empty, and the build reads
-      # it as 0.0.0.
+      # It reads and writes the cache preview_web.yml keeps for main, so the install
+      # layer is reused. :sha-<short> is the same commit preview_web.yml tagged, rebuilt
+      # here with the release's version in it, so the tag names the image that shipped.
+      # :main is left to the preview, because a newer commit may already have moved it.
       - name: Build and publish the image
         id: build
+        if: steps.version.outputs.version != ''
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -144,24 +142,28 @@ jobs:
           tags: ${{ steps.version.outputs.tags }}
           build-args: |
             CAMPFIRE_VERSION=${{ steps.version.outputs.version }}
+            CAMPFIRE_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # After the image, so the tag exists only once the image it names is actually
-      # published.
-      - name: Tag the released version
-        id: tag
+      # After the image, so the release and its tag exist only once the image they name
+      # is published. Creating the release creates the tag.
+      - name: Create the release
+        id: release
         if: steps.version.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ steps.version.outputs.notes }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          gh api --method POST "repos/${REPO}/git/refs" \
-            -f "ref=refs/tags/web-v${VERSION}" \
-            -f "sha=${SHA}"
+          gh release create "web-v${VERSION}" \
+            --repo "$REPO" \
+            --target "$SHA" \
+            --title "Web ${VERSION}" \
+            --notes-file "$NOTES"
           echo "Released web-v${VERSION}."
 
       # Always, so a failed run says how far it got.
@@ -171,7 +173,7 @@ jobs:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           DIGEST: ${{ steps.build.outputs.digest }}
           IMAGE: ${{ steps.version.outputs.image }}
-          TAG_OUTCOME: ${{ steps.tag.outcome }}
+          RELEASE_OUTCOME: ${{ steps.release.outcome }}
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_OUTCOME: ${{ steps.version.outcome }}
         run: |
@@ -181,77 +183,16 @@ jobs:
             echo
             if [ "$VERSION_OUTCOME" != "success" ]; then
               echo "- **Version:** not worked out (${VERSION_OUTCOME:-skipped})"
-            elif [ -n "$VERSION" ]; then
-              echo "- **Version:** \`${VERSION}\`"
+            elif [ -z "$VERSION" ]; then
+              echo "No version earned – no commit to the web since its last release is a feature or a fix, so nothing was released."
             else
-              echo "- **Version:** no version earned"
-            fi
-            echo "- **Image:** \`${IMAGE:-not worked out}\`"
-            echo "- **Digest:** \`${DIGEST:-not published}\` (${BUILD_OUTCOME:-skipped})"
-            if [ -n "$VERSION" ]; then
-              echo "- **Tag \`web-v${VERSION}\`:** ${TAG_OUTCOME:-skipped}"
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  # Only after a release that earned a version, which means the tag exists, so :staging
-  # only ever points at a digest that also carries a released :<version>.
-  staging:
-    needs: release
-    if: needs.release.outputs.version != ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment:
-      name: staging
-      url: https://staging.campfire.wsj27.se
-    # Scoped to the job that needs it, which moves the image tag.
-    permissions:
-      packages: write
-    steps:
-      - name: Set up Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Sign in to the registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ github.token }}
-
-      # It copies the manifest by digest – nothing is built, pulled, or pushed but the
-      # tag.
-      - name: Move staging to the released version
-        id: staging
-        env:
-          DIGEST: ${{ needs.release.outputs.digest }}
-          IMAGE: ${{ needs.release.outputs.image }}
-        run: |
-          set -euo pipefail
-          docker buildx imagetools create --tag "${IMAGE}:staging" "${IMAGE}@${DIGEST}"
-          echo "Moved ${IMAGE}:staging to ${DIGEST}."
-
-      # Always, so a failed move says so. Re-running this failed job moves :staging with the
-      # release's outputs, but a new run of the workflow does not – the tag exists, so it
-      # earns no version and skips this job – so the summary also gives the command that
-      # moves it by hand.
-      - name: Summarize the move
-        if: always()
-        env:
-          DIGEST: ${{ needs.release.outputs.digest }}
-          IMAGE: ${{ needs.release.outputs.image }}
-          STAGING_OUTCOME: ${{ steps.staging.outcome }}
-          VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          set -euo pipefail
-          {
-            echo "## Move staging"
-            echo
-            echo "- **\`:staging\`:** ${STAGING_OUTCOME:-skipped}"
-            if [ "$STAGING_OUTCOME" != "success" ]; then
-              echo
-              echo "\`web-v${VERSION}\` exists but \`:staging\` did not move. Re-run this failed job – a new run of the workflow earns no version and will not move it – or move it by hand:"
-              echo
-              echo "\`\`\`sh"
-              echo "docker buildx imagetools create --tag ${IMAGE}:staging ${IMAGE}@${DIGEST}"
-              echo "\`\`\`"
+              echo "- **Version:** \`${VERSION}\`"
+              echo "- **Image:** \`${IMAGE}:${VERSION}\`"
+              echo "- **Digest:** \`${DIGEST:-not published}\` (${BUILD_OUTCOME:-skipped})"
+              echo "- **Release \`web-v${VERSION}\`:** ${RELEASE_OUTCOME:-skipped}"
+              if [ "$RELEASE_OUTCOME" = "success" ]; then
+                echo
+                echo "To run it, pin \`${IMAGE}:${VERSION}\` in the infrastructure repository – staging first, then the same pin on prod."
+              fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"

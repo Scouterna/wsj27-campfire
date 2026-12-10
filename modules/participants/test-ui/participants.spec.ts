@@ -253,16 +253,23 @@ test("opens a unit's card up to the map of where it lives, and folds it back", a
   const map = page.getByRole("region", { name: "Karta över var avdelningen bor" })
   await expect(map).toBeVisible()
 
-  // Full screen, the map covers the whole viewport, and the only way out is back to the
-  // card – by its own control, or by Escape.
+  // Full screen, the map covers the whole viewport below the environment marker, and the
+  // only way out is back to the card – by its own control, or by Escape.
   const viewport = page.viewportSize()
+  const band = await page.getByRole("complementary", { name: "Miljö" }).boundingBox()
+  const marker = band?.height
   await page.getByRole("button", { name: "Helskärm" }).click()
   const shrink = page.getByRole("button", { name: "Stäng helskärm" })
   await expect(shrink).toBeVisible()
   await expect(close).toHaveCount(0)
   await expect
     .poll(async () => map.boundingBox())
-    .toEqual({ height: viewport?.height, width: viewport?.width, x: 0, y: 0 })
+    .toEqual({
+      height: (viewport?.height ?? 0) - (marker ?? 0),
+      width: viewport?.width,
+      x: 0,
+      y: marker ?? 0,
+    })
 
   await page.keyboard.press("Escape")
   await expect(page.getByRole("button", { name: "Helskärm" })).toBeVisible()

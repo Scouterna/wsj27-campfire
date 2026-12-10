@@ -2,7 +2,7 @@
 
 Read the [root `AGENTS.md`](../AGENTS.md) first. This file is what is true only of the shared packages under `libraries/`, which every module may reach for. The division between libraries, modules, and the application is the guidebook's [Code organization](../docs/guidebook/architecture/code-organization.md) page ([ADR 016](../docs/decisions/016-compose-the-web-application-from-feature-modules.md)).
 
-- `host` – which tier the application runs in, a browser or a shell's webview.
+- `host` – which tier the application runs in, a browser or a shell's webview, which environment its host name names, and which build its head names.
 - `ui` – the design system, the route and widget registries, and Storybook's own scaffolding.
 - `utils` – what more than one package needs: the string reader, the `fetch` wrapper, and the ambient session.
 
@@ -31,6 +31,8 @@ A library imports no module, no app, and no other library. A library that needs 
 `host.tier` is computed once, at module evaluation, from the `CampfireShell` token in the User-Agent, and frozen. No token – or no `navigator` at all, as in Node – is the browser tier rather than a crash.
 
 - It is frozen so every reader sees the same answer, and synchronous so the wrong chrome never shows for a frame. Nothing here may wait on a message.
+- `host.environment` comes from `location.hostname` – prod's own name, a `staging` label, a machine's own name or address, and dev for anything else – and exists only so the page can say where it runs. Nothing may branch on it.
+- `host.build` is the `campfire-version` and `campfire-commit` meta tags, `unknown` where either is missing.
 - The bridge's web half lands here, with senders that are no-ops in the browser so a caller calls them unconditionally. [The bridge](../docs/guidebook/architecture/layers/bridge.md) has the contract and how it may change.
 - Nothing here is a color, a font, a size, or a layout value. A theme crosses as a name.
 

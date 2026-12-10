@@ -1,11 +1,11 @@
 # 035. Promote the web by moving environment tags
 
 ::: info Status
-<p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-09-25" /></p>
+<p><Badge type="warning" text="Superseded by ADR 043" /> <Badge type="info" text="2026-09-25" /></p>
 :::
 
-::: warning A later record moved part of this
-[ADR 038](038-run-the-dev-branch-on-dev-and-every-release-on-staging.md) moves `:staging` after a release instead of `:dev`, which now follows the `dev` branch, so a promotion takes an image staging ran. Promotion, the `prod` environment, and the absence of `:latest` all stand.
+::: warning A later record replaced part of this
+[ADR 043](043-release-on-demand-and-let-the-infrastructure-repository-pin-staging-and-prod.md) retires promotion. Staging and prod run the version pinned in the infrastructure repository the cluster applies, and no workflow moves `:staging` or `:prod` or records a deployment for them. The absence of `:latest` stands.
 :::
 
 ## Context

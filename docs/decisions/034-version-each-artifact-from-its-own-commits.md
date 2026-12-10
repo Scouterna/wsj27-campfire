@@ -4,8 +4,8 @@
 <p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-09-25" /></p>
 :::
 
-::: warning A later record moved part of this
-[ADR 038](038-run-the-dev-branch-on-dev-and-every-release-on-staging.md) has a release move `:staging` rather than `:dev`, so staging, not dev, runs every version before prod. The versioning itself stands.
+::: warning Later records moved part of this
+[ADR 038](038-run-the-dev-branch-on-dev-and-every-release-on-staging.md) has a release move `:staging` rather than `:dev`, and [ADR 043](043-release-on-demand-and-let-the-infrastructure-repository-pin-staging-and-prod.md) has the web released by hand like the shells, with a changelog on every release, moves nothing, and has a build that is not a release name `<last>+<n>` rather than `0.0.0`, worked out from git and carried with its commit, so a build now reads git. How a version is worked out from the commits stands.
 :::
 
 ## Context

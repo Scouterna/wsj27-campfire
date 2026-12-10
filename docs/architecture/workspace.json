@@ -5,7 +5,7 @@
   "description" : "The digital companion for the leaders and the contingent management team of Scouterna's Swedish contingent to the World Scout Jamboree 2027.",
   "documentation" : { },
   "id" : 1,
-  "lastModifiedDate" : "2026-11-05T21:18:28Z",
+  "lastModifiedDate" : "2026-12-10T20:28:07Z",
   "model" : {
     "deploymentNodes" : [ {
       "children" : [ {
@@ -25,7 +25,7 @@
         "instances" : "1",
         "name" : "Vite",
         "properties" : {
-          "structurizr.dsl.identifier" : "4327a621-7e81-4ec0-aa6c-8871bd608acd"
+          "structurizr.dsl.identifier" : "f0cd91e3-e893-410a-b51e-babdbd1d8b62"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Node.js 24, Vite"
@@ -46,7 +46,7 @@
         "instances" : "1",
         "name" : "Node.js",
         "properties" : {
-          "structurizr.dsl.identifier" : "3ceb79b8-b54a-4f1e-80c8-7aee9660a636"
+          "structurizr.dsl.identifier" : "f46221c9-e085-4006-9b03-915103902f77"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Node.js 24"
@@ -80,7 +80,7 @@
         "instances" : "1",
         "name" : "iOS Simulator",
         "properties" : {
-          "structurizr.dsl.identifier" : "4378e888-f759-402f-8dd6-ac712d3a8f8f"
+          "structurizr.dsl.identifier" : "796aaa4d-5d14-463b-a7c6-2457f8e1ceae"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Xcode"
@@ -114,7 +114,7 @@
         "instances" : "1",
         "name" : "Android emulator",
         "properties" : {
-          "structurizr.dsl.identifier" : "9fef4cac-e5f8-4c19-a8df-1565f4dbbfca"
+          "structurizr.dsl.identifier" : "0c31d8d6-10fe-4f78-9007-2f121390425d"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Android SDK"
@@ -149,7 +149,7 @@
       "instances" : "1",
       "name" : "Developer's machine",
       "properties" : {
-        "structurizr.dsl.identifier" : "782e4b94-716c-481a-9e7d-473bc30b259d"
+        "structurizr.dsl.identifier" : "330cbc6b-aea0-4763-a56f-3c58f0fb0b0d"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "macOS"
@@ -172,7 +172,7 @@
           "instances" : "1",
           "name" : "Web",
           "properties" : {
-            "structurizr.dsl.identifier" : "1907f249-556c-4370-9033-4d63374385b4"
+            "structurizr.dsl.identifier" : "041df01c-bab3-4c71-a9fe-ddbd2e3f8d92"
           },
           "tags" : "Element,Deployment Node",
           "technology" : "Caddy 2, container"
@@ -183,7 +183,7 @@
           "instances" : "1",
           "name" : "Auth service",
           "properties" : {
-            "structurizr.dsl.identifier" : "1782daac-adea-424d-a780-f724e3101baa"
+            "structurizr.dsl.identifier" : "ec913502-6670-4606-9b29-4d9b20cb1195"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Dev",
@@ -211,7 +211,7 @@
           "instances" : "1",
           "name" : "Participants service",
           "properties" : {
-            "structurizr.dsl.identifier" : "c46b6f17-5cbb-4612-89ff-4eff67a80c85"
+            "structurizr.dsl.identifier" : "15f13351-d524-4672-9ef5-176722b12f1a"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Dev",
@@ -239,7 +239,7 @@
           "instances" : "1",
           "name" : "Cases service",
           "properties" : {
-            "structurizr.dsl.identifier" : "116e7679-56da-4d81-a80a-b34fed44bb18"
+            "structurizr.dsl.identifier" : "decad019-00ed-431d-9104-afe944fb774d"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Dev",
@@ -313,7 +313,7 @@
         "instances" : "1",
         "name" : "Kubernetes cluster",
         "properties" : {
-          "structurizr.dsl.identifier" : "2d212b6c-0832-42d0-b627-c773f27fed42"
+          "structurizr.dsl.identifier" : "d8a26ad3-b159-499d-a8b6-da37efc503eb"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Kubernetes"
@@ -324,7 +324,7 @@
       "instances" : "1",
       "name" : "Azure",
       "properties" : {
-        "structurizr.dsl.identifier" : "23869754-ed95-4eaa-ade5-9755537e8016"
+        "structurizr.dsl.identifier" : "8a255f2c-14c0-4012-8d59-5c8ea0cc871a"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "Microsoft Azure"
@@ -392,7 +392,7 @@
       "instances" : "1",
       "name" : "Member's phone",
       "properties" : {
-        "structurizr.dsl.identifier" : "9716833c-c0df-4899-9c8c-92beaffb2558"
+        "structurizr.dsl.identifier" : "e2d730fc-58b1-4924-9e9b-c5c72f03a4b0"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "iOS 26 or Android"
@@ -403,14 +403,14 @@
       "instances" : "1",
       "name" : "Scouterna",
       "properties" : {
-        "structurizr.dsl.identifier" : "8e20025a-c4bf-448a-9e8f-e240863234ae"
+        "structurizr.dsl.identifier" : "d3233431-452a-468f-8044-29ee102793c8"
       },
       "softwareSystemInstances" : [ {
         "environment" : "Dev",
         "id" : "143",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "a4e64df1-38ed-4cd4-a331-7c1de860b5a9"
+          "structurizr.dsl.identifier" : "c2c76fe5-a2f7-47c0-808f-ebf2bda72aa8"
         },
         "relationships" : [ {
           "description" : "Verifies sign-ins against",
@@ -426,7 +426,7 @@
         "id" : "147",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "f078c2fd-f5eb-4b7b-befe-547f2dc0a326"
+          "structurizr.dsl.identifier" : "98031c38-72eb-41c2-9f6b-2c0d19328708"
         },
         "softwareSystemId" : "12",
         "tags" : "Software System Instance"
@@ -446,24 +446,24 @@
             },
             "tags" : "Container Instance"
           } ],
-          "description" : "The published web image, serving the built application.",
+          "description" : "The web image at the version the infrastructure repository pins.",
           "environment" : "Staging",
           "id" : "155",
           "instances" : "1",
           "name" : "Web",
           "properties" : {
-            "structurizr.dsl.identifier" : "d053aad1-30cb-48ec-8a48-0db41febf125"
+            "structurizr.dsl.identifier" : "212e8154-44fa-4544-b2e2-cdb855597b98"
           },
           "tags" : "Element,Deployment Node",
           "technology" : "Caddy 2, container"
         }, {
-          "description" : "Prod's auth service, which the staging site shares.",
+          "description" : "Staging's own auth service, scaled to zero between acceptance rounds.",
           "environment" : "Staging",
           "id" : "157",
           "instances" : "1",
           "name" : "Auth service",
           "properties" : {
-            "structurizr.dsl.identifier" : "9c1357c0-4db1-4c14-8f4f-231b02d63ecc"
+            "structurizr.dsl.identifier" : "92be9e23-1eb0-4a8e-9b64-4dba195af12e"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Staging",
@@ -485,13 +485,13 @@
           "tags" : "Element,Deployment Node",
           "technology" : "Python, container"
         }, {
-          "description" : "Prod's participants service, which the staging site shares.",
+          "description" : "Staging's own participants service, scaled to zero between acceptance rounds.",
           "environment" : "Staging",
           "id" : "159",
           "instances" : "1",
           "name" : "Participants service",
           "properties" : {
-            "structurizr.dsl.identifier" : "2b9bff46-d2db-49be-b818-f1b00ba465c6"
+            "structurizr.dsl.identifier" : "1c2a81dc-2ffe-490f-a488-322a754dbc3c"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Staging",
@@ -513,13 +513,13 @@
           "tags" : "Element,Deployment Node",
           "technology" : "Python, container"
         }, {
-          "description" : "Prod's cases service, which the staging site shares.",
+          "description" : "Staging's own cases service, scaled to zero between acceptance rounds.",
           "environment" : "Staging",
           "id" : "161",
           "instances" : "1",
           "name" : "Cases service",
           "properties" : {
-            "structurizr.dsl.identifier" : "5ab579f3-08fd-49bc-92b1-197deb974669"
+            "structurizr.dsl.identifier" : "754ab704-b0dd-4796-863c-2fa0f71a77f1"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Staging",
@@ -580,7 +580,7 @@
           "tags" : "Element,Infrastructure Node",
           "technology" : "Kubernetes ingress"
         }, {
-          "description" : "Prod's database, where the shared cases service keeps its cases.",
+          "description" : "Staging's own database, where its cases service keeps synthetic cases.",
           "environment" : "Staging",
           "id" : "163",
           "name" : "Postgres",
@@ -593,18 +593,18 @@
         "instances" : "1",
         "name" : "Kubernetes cluster",
         "properties" : {
-          "structurizr.dsl.identifier" : "d78bc314-3d43-456a-98d6-153d6041c319"
+          "structurizr.dsl.identifier" : "edf4796a-2c66-4863-a9f4-7ce8f025cf2d"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Kubernetes"
       } ],
-      "description" : "The cloud that hosts the staging site at staging.campfire.wsj27.se.",
+      "description" : "The cloud that hosts the staging site at campfire.staging.wsj27.scouterna.net.",
       "environment" : "Staging",
       "id" : "152",
       "instances" : "1",
       "name" : "Azure",
       "properties" : {
-        "structurizr.dsl.identifier" : "1d3d30b0-5742-4bb8-ae48-75dcaf2e47a9"
+        "structurizr.dsl.identifier" : "bb7bb1c8-73d3-4b83-b28c-8bf676a66d97"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "Microsoft Azure"
@@ -672,25 +672,25 @@
       "instances" : "1",
       "name" : "Member's phone",
       "properties" : {
-        "structurizr.dsl.identifier" : "b6aa71f8-ac70-4649-8700-179e2d5ec3e1"
+        "structurizr.dsl.identifier" : "0c7130e6-9d48-4a3e-ac45-ee2eb229a09c"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "iOS 26 or Android"
     }, {
-      "description" : "Scouterna's own systems, with ScoutID's production realm.",
+      "description" : "Scouterna's own systems, with ScoutID's production realm and prod's project.",
       "environment" : "Staging",
       "id" : "174",
       "instances" : "1",
       "name" : "Scouterna",
       "properties" : {
-        "structurizr.dsl.identifier" : "6646da5d-92cc-4972-b954-d7a996bbeb44"
+        "structurizr.dsl.identifier" : "90f630f7-9b3b-4c20-a148-c5bb8dfdc566"
       },
       "softwareSystemInstances" : [ {
         "environment" : "Staging",
         "id" : "175",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "374839ce-a8f8-49ea-bea3-689f6ab04421"
+          "structurizr.dsl.identifier" : "40537a52-ce4b-4e15-86bb-1800a695243d"
         },
         "relationships" : [ {
           "description" : "Verifies sign-ins against",
@@ -706,7 +706,7 @@
         "id" : "179",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "e7a284ef-3ff1-45f0-baea-a2dae1f8a3d4"
+          "structurizr.dsl.identifier" : "e1148fc8-7b76-4c53-ad4c-e5e8d53ddeb0"
         },
         "softwareSystemId" : "12",
         "tags" : "Software System Instance"
@@ -726,13 +726,13 @@
             },
             "tags" : "Container Instance"
           } ],
-          "description" : "The published web image, serving the built application.",
+          "description" : "The web image at the version the infrastructure repository pins.",
           "environment" : "Prod",
           "id" : "187",
           "instances" : "1",
           "name" : "Web",
           "properties" : {
-            "structurizr.dsl.identifier" : "cf954f7b-a454-435c-84f2-1ae6d6160e68"
+            "structurizr.dsl.identifier" : "9c4178a6-662c-4f78-8632-c87413721087"
           },
           "tags" : "Element,Deployment Node",
           "technology" : "Caddy 2, container"
@@ -743,7 +743,7 @@
           "instances" : "1",
           "name" : "Auth service",
           "properties" : {
-            "structurizr.dsl.identifier" : "9d6b9244-59bb-4844-bc3c-9e20cc748792"
+            "structurizr.dsl.identifier" : "a24f368f-548c-48da-81b6-3a6d83447b82"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Prod",
@@ -771,7 +771,7 @@
           "instances" : "1",
           "name" : "Participants service",
           "properties" : {
-            "structurizr.dsl.identifier" : "e2d3c49c-9f51-4ba5-8c5d-9b2cf02da4a2"
+            "structurizr.dsl.identifier" : "0133af23-97cf-41b8-a1ad-f8a36479d2ce"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Prod",
@@ -799,7 +799,7 @@
           "instances" : "1",
           "name" : "Cases service",
           "properties" : {
-            "structurizr.dsl.identifier" : "5eeeece0-7c1f-4080-a706-93df5916b72a"
+            "structurizr.dsl.identifier" : "dae6a9bc-de83-47db-b411-353c551f9704"
           },
           "softwareSystemInstances" : [ {
             "environment" : "Prod",
@@ -873,7 +873,7 @@
         "instances" : "1",
         "name" : "Kubernetes cluster",
         "properties" : {
-          "structurizr.dsl.identifier" : "a558a581-7860-43c5-80d9-84b820eb5e7c"
+          "structurizr.dsl.identifier" : "58069409-947e-44e8-a79b-9d6bb92e3eb7"
         },
         "tags" : "Element,Deployment Node",
         "technology" : "Kubernetes"
@@ -884,7 +884,7 @@
       "instances" : "1",
       "name" : "Azure",
       "properties" : {
-        "structurizr.dsl.identifier" : "a8c9d4a2-8339-406b-839d-915e2d7d9feb"
+        "structurizr.dsl.identifier" : "18bd51e1-c6fc-46ee-bb69-36c81bc6bf1b"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "Microsoft Azure"
@@ -952,7 +952,7 @@
       "instances" : "1",
       "name" : "Member's phone",
       "properties" : {
-        "structurizr.dsl.identifier" : "9e8b1ba5-f95b-4e7f-9073-dc34ee28b538"
+        "structurizr.dsl.identifier" : "1d315c30-f615-444b-88c6-996f8d57acef"
       },
       "tags" : "Element,Deployment Node",
       "technology" : "iOS 26 or Android"
@@ -963,14 +963,14 @@
       "instances" : "1",
       "name" : "Scouterna",
       "properties" : {
-        "structurizr.dsl.identifier" : "968c197e-f4dd-43b5-a364-8643691fdf4b"
+        "structurizr.dsl.identifier" : "e33d2dca-0bc8-48d2-95ce-33dc133d3c7a"
       },
       "softwareSystemInstances" : [ {
         "environment" : "Prod",
         "id" : "207",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "9c18495b-d973-46ee-8a4b-d6a8bd5ab7d2"
+          "structurizr.dsl.identifier" : "e0818569-82ea-42d7-9780-82a65f718a09"
         },
         "relationships" : [ {
           "description" : "Verifies sign-ins against",
@@ -986,7 +986,7 @@
         "id" : "211",
         "instanceId" : 1,
         "properties" : {
-          "structurizr.dsl.identifier" : "b3c38bda-4350-4849-b5c6-adcdcd28c989"
+          "structurizr.dsl.identifier" : "b281d2b7-67a0-41c2-93a0-17688d186809"
         },
         "softwareSystemId" : "12",
         "tags" : "Software System Instance"
@@ -2294,7 +2294,7 @@
       } ],
       "softwareSystemId" : "19"
     }, {
-      "description" : "The staging environment, with prod's services behind an ingress in Azure.",
+      "description" : "The staging environment, with its own services on prod's data in Azure.",
       "dimensions" : {
         "height" : 3532,
         "width" : 2896

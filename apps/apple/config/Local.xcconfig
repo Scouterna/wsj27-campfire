@@ -5,3 +5,4 @@
 // `localhost` rather than the loopback address, because a session's cookies do not cross
 // between spellings of one machine and ScoutID returns only to this host name.
 CAMPFIRE_WEB_ORIGIN = http:/$()/localhost:8000
+CAMPFIRE_ENVIRONMENT = local

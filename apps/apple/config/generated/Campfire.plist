@@ -22,6 +22,12 @@
 	<string>$(CAMPFIRE_BUILD_NUMBER)</string>
 	<key>Campfire</key>
 	<dict>
+		<key>BuildVersion</key>
+		<string>$(CAMPFIRE_BUILD_VERSION)</string>
+		<key>Commit</key>
+		<string>$(CAMPFIRE_COMMIT)</string>
+		<key>Environment</key>
+		<string>$(CAMPFIRE_ENVIRONMENT)</string>
 		<key>WebOrigin</key>
 		<string>$(CAMPFIRE_WEB_ORIGIN)</string>
 	</dict>

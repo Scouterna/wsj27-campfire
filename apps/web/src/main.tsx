@@ -3,6 +3,7 @@ import { RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
+import { marker } from "./environment-marker"
 import { wireNavigation } from "./navigation"
 import { router } from "./routes"
 import { wireServiceWorkerUpdates } from "./service-worker"
@@ -33,8 +34,12 @@ if (!container) {
   throw new Error("index.html has no #root element to mount into")
 }
 
+// The marker sits beside the router rather than inside its chrome, so it stands over
+// every state of every screen – signing in, signed in, and public alike – and no
+// navigation ever remounts it.
 createRoot(container).render(
   <StrictMode>
+    {marker}
     <RouterProvider router={router} />
   </StrictMode>,
 )

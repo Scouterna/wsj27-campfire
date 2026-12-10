@@ -4,8 +4,8 @@
 <p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-09-15" /></p>
 :::
 
-::: warning A later record moved part of this
-[ADR 034](034-version-each-artifact-from-its-own-commits.md) replaces the version in `package.json` as the release trigger with a version worked out from the commits, and [ADR 035](035-promote-the-web-by-moving-environment-tags.md) drops `:latest` and moves `:dev` and `:prod` instead. The registry, the image's shape, the platform, `:main` and `:sha-<short>`, and publish-then-tag all stand.
+::: warning Later records moved part of this
+[ADR 034](034-version-each-artifact-from-its-own-commits.md) replaces the version in `package.json` with a version worked out from the commits, [ADR 035](035-promote-the-web-by-moving-environment-tags.md) drops `:latest`, and [ADR 043](043-release-on-demand-and-let-the-infrastructure-repository-pin-staging-and-prod.md) has a preview publish `:main` and `:sha-<short>` on every merge and `:<version>` only from a release someone starts. The registry, the image's shape, the platform, and publish-then-tag all stand.
 :::
 
 ## Context
