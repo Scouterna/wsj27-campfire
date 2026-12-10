@@ -4,6 +4,10 @@
 <p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-09-15" /></p>
 :::
 
+::: warning A later record added to this
+[ADR 044](044-show-the-environment-from-the-host-name.md) lets the web read its host name, and a shell its flavor, only to show on screen which environment it runs in. The one image, the one origin, and the paths stand.
+:::
+
 ## Context
 
 Campfire is one web application with two native shells in front of it ([ADR 010](010-deliver-the-front-end-as-one-web-application-in-native-shells.md)) and a back-end it does not own. A shell loads the application from an origin baked into its build, and sign-in completes only on the host name the identity provider returns to, so the origin cannot vary. The web application embeds nothing per environment; the only thing that differs is what answers the back-end paths. And `/api` alone names a category, not a service, so the paths need a rule of their own.

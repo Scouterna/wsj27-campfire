@@ -1,0 +1,169 @@
+/* The environment marker: a line across the top in its environment's tone, flowing into
+   a tab at the right that names the environment. The line and the tab are one solid
+   color, the name read in paper on it. */
+
+@layer component {
+  /* While a marker is on the page the layout starts below its line, and the marker has
+     already covered the top safe area, so nothing under it clears that again. Only the
+     line takes room – the tab hangs over the page, where its consumer places it over
+     space nothing else uses. A surface lifted over the page that has a control in its
+     top right corner keeps it clear of the tab by `--environment-marker-tab`, how far
+     the tab hangs below the line. */
+  :root:has(.environment-marker) {
+    --environment-marker-block: calc(
+      env(safe-area-inset-top, 0px) + var(--environment-marker-line)
+    );
+    --environment-marker-line: 3px;
+    --environment-marker-tab: calc(var(--font-size-caption) * 1.5 + 6px);
+    --safe-area-top: 0px;
+  }
+
+  /* The marker spans the viewport, so its width is the container query below. */
+  @media (width < 768px) {
+    :root:has(.environment-marker) {
+      --environment-marker-tab: calc(var(--font-size-caption) * 1.3);
+    }
+  }
+
+  /* The safe area above the line stays the page's paper, so a status bar drawn over it
+     keeps the contrast it has everywhere else. */
+  /* Without specificity, so the consumer's own placement – pinned over the top edge –
+     wins, while on its own the marker still holds its tab. */
+  :where(.environment-marker) {
+    position: relative;
+  }
+
+  .environment-marker {
+    background:
+      linear-gradient(var(--marker-tone), var(--marker-tone)) bottom / 100%
+        var(--environment-marker-line) no-repeat,
+      var(--color-paper);
+    block-size: var(--environment-marker-block);
+    box-sizing: border-box;
+    container-type: inline-size;
+
+    /* The top layer's own frame, which a popover gets by default, is not the marker's. */
+    &:popover-open {
+      border: 0;
+      color: inherit;
+      inline-size: auto;
+      margin: 0;
+      overflow: visible;
+      padding: 0;
+    }
+  }
+
+  /* The corners under the line on each side of the tab are cut concave, so the line
+     bends down into the tab instead of meeting it at a right angle. */
+  /* The tab names the page's environment and does nothing else, so a tap on it reaches
+     whatever is under it. It sits at the right unless the consumer moves it. */
+  .environment-marker-tab {
+    --corner: 6px;
+
+    align-items: center;
+    background: var(--marker-tone);
+    block-size: var(--environment-marker-tab);
+    border-radius: 0 0 var(--border-radius-tag) var(--border-radius-tag);
+    box-sizing: border-box;
+    color: var(--color-paper);
+    display: flex;
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-strong);
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    inset-block-start: 100%;
+    inset-inline-end: max(var(--spacing-container), env(safe-area-inset-right, 0px));
+    padding: 0 10px 2px;
+    pointer-events: none;
+    position: absolute;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    /* The tab shows the name, and only the initial when it has to be small. */
+    & .environment-marker-initial {
+      display: none;
+    }
+
+    &::before,
+    &::after {
+      block-size: var(--corner);
+      content: "";
+      inline-size: var(--corner);
+      inset-block-start: 0;
+      position: absolute;
+    }
+
+    &::before {
+      background: radial-gradient(
+        circle at 0 100%,
+        transparent var(--corner),
+        var(--marker-tone) var(--corner)
+      );
+      inset-inline-end: 100%;
+    }
+
+    &::after {
+      background: radial-gradient(
+        circle at 100% 100%,
+        transparent var(--corner),
+        var(--marker-tone) var(--corner)
+      );
+      inset-inline-start: 100%;
+    }
+  }
+
+  /* On a phone's width the top right holds the top bar's controls, so the tab shrinks to
+     the environment's initial and runs into the screen's edge, tucked between the line
+     and the round corner of the control nearest it. The edge is its right side, so only
+     the left bends. */
+  @container (width < 768px) {
+    .environment-marker-tab {
+      --corner: 4px;
+
+      border-radius: 0 0 0 4px;
+      inset-inline-end: env(safe-area-inset-right, 0px);
+      letter-spacing: 0;
+      line-height: 1.3;
+      padding: 0 4px 1px;
+
+      & .environment-marker-name {
+        display: none;
+      }
+
+      & .environment-marker-initial {
+        display: inline;
+      }
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+
+  /* The tones are the muted ones, away from the unit themes the chrome around them wears,
+     because dev is where most of the work is seen. Staging alone is loud, because it is
+     the copy on real data, signed into as the management team. */
+  .environment-marker-dev {
+    --marker-tone: var(--color-tone-caution-ink);
+  }
+
+  .environment-marker-local {
+    --marker-tone: var(--color-ink);
+  }
+
+  .environment-marker-staging {
+    --marker-tone: var(--color-tone-danger-mark);
+  }
+
+  /* Paper says nothing about where it was printed from, and the page starts at its top
+     again. */
+  @media print {
+    :root:has(.environment-marker) {
+      --environment-marker-block: 0px;
+    }
+
+    .environment-marker {
+      display: none;
+    }
+  }
+}

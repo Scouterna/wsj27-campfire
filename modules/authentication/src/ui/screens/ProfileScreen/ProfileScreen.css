@@ -30,4 +30,13 @@
   .profile-screen-sign-out {
     margin-top: var(--spacing-section);
   }
+
+  /* The build, last and quietest, for whoever reports a problem rather than for
+     reading. */
+  .profile-screen-build {
+    color: var(--color-ink-secondary);
+    font-size: var(--font-size-footnote);
+    font-variant-numeric: tabular-nums;
+    margin: 0;
+  }
 }

@@ -1,7 +1,7 @@
 // The CalVer arithmetic behind a release: parsing and formatting `YEAR.FEATURE.PATCH`,
-// and the one rule for how far a set of commit subjects moves a version. It is pure,
-// with no git and no file system, so the rule is tested on its own and every caller
-// applies it the same way.
+// the one rule for how far a set of commit subjects moves a version, and the version a
+// build that is not a release carries. It is pure, with no git and no file system, so
+// the rules are tested on their own and every caller applies them the same way.
 
 /**
  * How far a set of commits moves a version.
@@ -35,6 +35,10 @@ const subjectPattern = /^(\w+)(!)?: /
 // to exactly the text it came from.
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/
 
+// A build version: a release, optionally followed by `+` and how many counted commits
+// follow it. A count of zero is never written, so each build has exactly one spelling.
+const buildVersionPattern = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:\+[1-9]\d*)?$/
+
 /**
  * Returns the bump one commit subject earns.
  * @param subject - The first line of a commit message.
@@ -54,6 +58,33 @@ export function bumpOf(subject: string): Bump {
     return "patch"
   }
   return "none"
+}
+
+/**
+ * Returns the version a build carries: the release itself when it is one, and otherwise
+ * the release it builds on and how many of the artifact's commits follow it.
+ * @param input - What the build version is made from.
+ * @param input.count - How many commits since that release count toward the artifact.
+ * @param input.last - The newest release the build descends from, or undefined before
+ *   the first, which reads as `0.0.0`.
+ * @returns `YEAR.FEATURE.PATCH` for a release, `YEAR.FEATURE.PATCH+N` for anything else.
+ */
+export function buildVersion(input: {
+  readonly count: number
+  readonly last: Version | undefined
+}): string {
+  const base = formatVersion(input.last ?? { feature: 0, patch: 0, year: 0 })
+  return input.count === 0 ? base : `${base}+${String(input.count)}`
+}
+
+/**
+ * Tells whether text is a build version, as `buildVersion` writes one.
+ * @param text - The text to check, such as `2026.22.0` or `2026.22.0+3`.
+ * @returns True for a version without leading zeros, optionally followed by `+` and a
+ *   positive count.
+ */
+export function isBuildVersion(text: string): boolean {
+  return buildVersionPattern.test(text)
 }
 
 /**

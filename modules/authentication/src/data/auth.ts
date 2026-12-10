@@ -12,8 +12,8 @@ import { askAgain } from "./session"
  *
  * The service lives under `/api/auth` on the application's own origin – the production
  * ingress puts it there, and the local environment proxies the same prefix to the mock –
- * so every address here is origin-relative and the code never knows which environment it
- * is in. The session itself is httpOnly cookies the browser carries; this module never
+ * so every address here is origin-relative and no request depends on which environment
+ * answers it. The session itself is httpOnly cookies the browser carries; this module never
  * sees a token.
  */
 

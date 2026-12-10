@@ -12,6 +12,66 @@
           }
         }
       }
+    },
+    "build.caption" : {
+      "comment" : "The build under the app's name – its environment, its version, then its short commit, the environment in the words the web application's marker uses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "environment.dev" : {
+      "comment" : "The development environment's name under the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dev"
+          }
+        }
+      }
+    },
+    "environment.local" : {
+      "comment" : "The local environment's name under the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local"
+          }
+        }
+      }
+    },
+    "environment.prod" : {
+      "comment" : "The production environment's name, which the band never shows because prod has no band.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prod"
+          }
+        }
+      }
+    },
+    "environment.staging" : {
+      "comment" : "The staging environment's name under the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staging"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

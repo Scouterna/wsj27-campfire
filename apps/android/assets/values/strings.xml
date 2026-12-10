@@ -3,4 +3,12 @@
      translation – every device gets these values, whatever its language. -->
 <resources>
   <string name="app_name">Campfire</string>
+
+  <!-- The build under the app's name – its environment, its version, then its short
+       commit, the environment in the words the web application's marker uses. -->
+  <string name="build_caption">%1$s · %2$s · %3$s</string>
+  <string name="environment_dev">Dev</string>
+  <string name="environment_local">Local</string>
+  <string name="environment_prod">Prod</string>
+  <string name="environment_staging">Staging</string>
 </resources>

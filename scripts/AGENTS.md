@@ -4,7 +4,8 @@ Read the [root `AGENTS.md`](../AGENTS.md) first. This file is what is true only 
 
 - `start/` – the environments and the single servers, and `helpers.sh` they share.
 - `android/` and `apple/` – the shells' own start, build, and test scripts.
-- `release/` – the version rule, in TypeScript ([ADR 034](../docs/decisions/034-version-each-artifact-from-its-own-commits.md)).
+- `image/` – the web image's build, with the version and the commit it names.
+- `release/` – the version rule, the build version, and the release notes, in TypeScript ([ADR 034](../docs/decisions/034-version-each-artifact-from-its-own-commits.md)). `history.ts` is the one place that reads an artifact's tags and commits from git, for the scripts and for the web build alike.
 - `structurizr/` – the pinned image and the runner behind `start:arch`, `build:arch`, and `check:arch`.
 
 A root script runs one of these rather than carrying logic inline, so `package.json` stays a list of names.
@@ -24,5 +25,5 @@ A root script runs one of these rather than carrying logic inline, so `package.j
 
 - Node runs them directly by stripping types, so there is no build step, and every relative import carries its `.ts` extension. ESLint's `import-x/extensions` catches a missing one.
 - A script's output is its interface and its exit code its result, so `console` and `process.exit` are allowed here and nowhere else.
-- A script reads its state from git or the environment and writes nothing to the tree. `release/next-version.ts` refuses a shallow clone, because one sees no tags and would answer as though nothing was ever released.
-- Tests are `*.test.ts` beside the code, in the `release` Vitest project, and `scripts/release/` is inside the coverage ratchet. A test that runs a script as a subprocess, in a throwaway repository, covers the rule it drives directly instead.
+- A script reads its state from git or the environment and writes nothing to the tree. The release scripts refuse a shallow clone, because one sees no tags and would answer as though nothing was ever released.
+- Tests are `*.test.ts` beside the code, in the `release` Vitest project, and `scripts/release/` is inside the coverage ratchet. A command-line entry point is left out of it, because its test runs it as a subprocess in a throwaway repository, where coverage cannot see it – so an entry point stays thin, and what it drives is tested in-process.

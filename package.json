@@ -8,15 +8,15 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build:android:dev": "apps/android/gradlew -p apps/android assembleDevDebug",
-    "build:android:prod": "apps/android/gradlew -p apps/android assembleProdDebug",
-    "build:android:staging": "apps/android/gradlew -p apps/android assembleStagingDebug",
+    "build:android:dev": "sh scripts/android/build.sh dev",
+    "build:android:prod": "sh scripts/android/build.sh prod",
+    "build:android:staging": "sh scripts/android/build.sh staging",
     "build:apple:dev": "sh scripts/apple/build.sh dev",
     "build:apple:prod": "sh scripts/apple/build.sh prod",
     "build:apple:staging": "sh scripts/apple/build.sh staging",
     "build:arch": "node scripts/structurizr/run.ts export",
     "build:guidebook": "vitepress build docs",
-    "build:image": "docker build --platform linux/amd64 --file config/environments/prod/Dockerfile --tag wsj27-campfire .",
+    "build:image": "sh scripts/image/build.sh",
     "build:storybook": "storybook build -o .build/storybook --config-dir config/storybook",
     "build:web": "pnpm --filter @scouterna/wsj27-campfire-web build",
     "check:android:format": "apps/android/gradlew -p apps/android ktlintCheck",
@@ -53,6 +53,8 @@
     "test:apple": "sh scripts/apple/test.sh CampfireTests",
     "test:apple:ui": "sh scripts/apple/test.sh CampfireUITests",
     "test:web:ui": "playwright test --config config/playwright/playwright.config.ts",
+    "version:build": "node scripts/release/build-version.ts",
+    "version:changelog": "node scripts/release/release-notes.ts",
     "version:next": "node scripts/release/next-version.ts"
   },
   "devDependencies": {

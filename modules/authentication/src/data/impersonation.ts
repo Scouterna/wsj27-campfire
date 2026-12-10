@@ -36,9 +36,10 @@ type TargetsQueryKey = readonly ["authentication", "impersonation", "targets"]
 const targetsStaleTime = 60 * 60 * 1000
 
 /**
- * Query options for whether the auth service offers impersonation here. The application
- * never knows its environment, so it asks the service: the route answers a GET with 405
- * where it exists and with 404 where it is switched off, and only the 405 is an offer.
+ * Query options for whether the auth service offers impersonation here. Whether it is on
+ * is the service's own setting rather than the environment's, so it asks the service: the
+ * route answers a GET with 405 where it exists and with 404 where it is switched off, and
+ * only the 405 is an offer.
  *
  * Any other refusal by the service settles as no offer, while a server error, a request
  * that reached nothing, or an answer that was not the service's – a bare dev server's own

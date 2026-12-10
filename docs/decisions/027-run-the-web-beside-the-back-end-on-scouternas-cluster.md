@@ -4,8 +4,8 @@
 <p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-09-15" /></p>
 :::
 
-::: warning A later record added to this
-[ADR 038](038-run-the-dev-branch-on-dev-and-every-release-on-staging.md) adds a staging site at `staging.campfire.wsj27.se`, on the same cluster behind the same ingress.
+::: warning Later records added to this
+[ADR 038](038-run-the-dev-branch-on-dev-and-every-release-on-staging.md) adds a staging site on the same cluster behind the same ingress, now at `campfire.staging.wsj27.scouterna.net` with its own copy of the services. [ADR 043](043-release-on-demand-and-let-the-infrastructure-repository-pin-staging-and-prod.md) leaves what staging and prod run to the version pinned in the infrastructure repository the cluster applies.
 :::
 
 ## Context

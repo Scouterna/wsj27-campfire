@@ -355,3 +355,26 @@ test("keeps what it shows when the expiry passes with no signal", async ({ conte
   await expect(page.getByRole("link", { name: "Profil för Lars Lindberg" })).toBeVisible()
   await expect(page.getByRole("button", { name: "Logga in med ScoutID" })).toHaveCount(0)
 })
+
+test("names the environment over sign-in, and the build on the profile", async ({ page }) => {
+  await page.goto("/")
+  const head = page.locator("head")
+  const version = await head.locator('meta[name="campfire-version"]').getAttribute("content")
+  const commit = await head.locator('meta[name="campfire-commit"]').getAttribute("content")
+  const shortCommit = (commit ?? "unknown").slice(0, 7)
+
+  // The walks run on this machine's own name, which is the local environment.
+  const marker = page.getByRole("complementary", { name: "Miljö: Local" })
+  await expect(marker).toBeVisible()
+  await expect(marker).toHaveCSS("position", "fixed")
+
+  // It takes its own room, so the sign-in screen starts below it rather than under it.
+  const band = await marker.boundingBox()
+  const hero = await page.locator(".sign-in").boundingBox()
+  expect(hero?.y).toBe(band?.height)
+
+  await signInAs(page, "Lars Lindberg")
+  await expect(marker).toBeVisible()
+  await page.goto("/profile")
+  await expect(page.getByText(`Version ${version ?? "unknown"} · ${shortCommit}`)).toBeVisible()
+})

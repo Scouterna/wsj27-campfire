@@ -14,9 +14,10 @@ android {
     applicationId = "se.scouterna.campfire"
     minSdk = 30
     targetSdk = 36
-    // The shell's version lives in its own git tag rather than the tree, and the build
-    // never reads git, so a release passes -Pcampfire.version and -Pcampfire.build and
-    // any other build is 0.0.0 build 1.
+    // The shell's version lives in its own git tag rather than the tree, so the scripts
+    // and a release pass it in. The name is the build version – the release, or the
+    // release a build follows and how many commits after it – and a build given none is
+    // 0.0.0 build 1.
     versionCode =
       providers
         .gradleProperty("campfire.build")
@@ -24,13 +25,31 @@ android {
         .getOrElse(1)
     versionName = providers.gradleProperty("campfire.version").getOrElse("0.0.0")
 
+    // The commit the shell was built from, shown beside its version. A build given none
+    // asks git, and one outside a checkout or without git says it does not know.
+    val commit =
+      runCatching {
+        providers
+          .gradleProperty("campfire.commit")
+          .orElse(
+            providers
+              .exec {
+                commandLine("git", "rev-parse", "HEAD")
+                isIgnoreExitValue = true
+              }.standardOutput.asText
+              .map { it.trim() },
+          ).map { it.ifEmpty { "unknown" } }
+          .get()
+      }.getOrDefault("unknown")
+    buildConfigField("String", "CAMPFIRE_COMMIT", "\"$commit\"")
+
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
-  // The environments differ in one setting, the origin the shell loads the web
-  // application from. They share an applicationId, so installing one replaces another –
-  // the accepted cost of not maintaining an identity per environment for a difference
-  // that is one URL.
+  // The environments differ in the origin the shell loads the web application from, and
+  // in the name the shell shows beside it so a tester knows which one they hold. They
+  // share an applicationId, so installing one replaces another – the accepted cost of
+  // not maintaining an identity per environment for a difference that is one URL.
   flavorDimensions += "stage"
 
   productFlavors {
@@ -46,18 +65,26 @@ android {
       // do not cross between spellings of one machine and ScoutID returns only to this
       // host name.
       buildConfigField("String", "CAMPFIRE_WEB_ORIGIN", "\"http://localhost:8000\"")
+      buildConfigField("String", "CAMPFIRE_ENVIRONMENT", "\"local\"")
     }
 
     create("dev") {
       dimension = "stage"
       // The deployed development build of the web application.
       buildConfigField("String", "CAMPFIRE_WEB_ORIGIN", "\"https://campfire.wsj27.scouterna.net\"")
+      buildConfigField("String", "CAMPFIRE_ENVIRONMENT", "\"dev\"")
     }
 
     create("staging") {
       dimension = "stage"
-      // The deployed staging build of the web application.
-      buildConfigField("String", "CAMPFIRE_WEB_ORIGIN", "\"https://staging.campfire.wsj27.se\"")
+      // The web application staging runs during an acceptance round, against its own
+      // copy of the services and prod's real data.
+      buildConfigField(
+        "String",
+        "CAMPFIRE_WEB_ORIGIN",
+        "\"https://campfire.staging.wsj27.scouterna.net\"",
+      )
+      buildConfigField("String", "CAMPFIRE_ENVIRONMENT", "\"staging\"")
     }
 
     create("prod") {
@@ -66,6 +93,7 @@ android {
       // debuggable build with no signing configuration, because how Campfire reaches a
       // device is undecided.
       buildConfigField("String", "CAMPFIRE_WEB_ORIGIN", "\"https://campfire.wsj27.se\"")
+      buildConfigField("String", "CAMPFIRE_ENVIRONMENT", "\"prod\"")
     }
   }
 

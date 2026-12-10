@@ -137,6 +137,14 @@ fi
 CAMPFIRE_SIGNING_KEY=$(awk 'NR>1{printf "\\n"} {printf "%s", $0}' signing-key.pem)
 export CAMPFIRE_SIGNING_KEY
 
+# Worked out here and handed to the web container, which has no git and cannot read a
+# worktree's history through the mount, so the page names the build it serves. A value
+# git cannot give is left empty, and the page says `unknown` rather than the stack
+# failing to start.
+CAMPFIRE_VERSION=$(cd "$repository" && node scripts/release/build-version.ts web 2>/dev/null || true)
+CAMPFIRE_COMMIT=$(git -C "$repository" rev-parse HEAD 2>/dev/null || true)
+export CAMPFIRE_VERSION CAMPFIRE_COMMIT
+
 # An earlier run of this environment is taken down before the port check, because its
 # running containers hold 8000.
 docker compose down >/dev/null 2>&1 || true

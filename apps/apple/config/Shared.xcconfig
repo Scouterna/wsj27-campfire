@@ -1,10 +1,14 @@
 // Settings every configuration shares.
 //
 // The shell's version lives in its own git tag rather than the tree, and the build never
-// reads git, so a release passes CAMPFIRE_VERSION_NUMBER and CAMPFIRE_BUILD_NUMBER to
-// xcodebuild and any other build is 0.0.0 build 1.
+// reads git, so the scripts and a release pass these to xcodebuild and a build given
+// none is 0.0.0 build 1 from an unknown commit. The build version is the release, or
+// the release a build follows and how many commits after it, shown on screen; the
+// version number is its release alone, because the bundle's version must be numeric.
+CAMPFIRE_BUILD_VERSION = $(CAMPFIRE_VERSION_NUMBER)
 CAMPFIRE_VERSION_NUMBER = 0.0.0
 CAMPFIRE_BUILD_NUMBER = 1
+CAMPFIRE_COMMIT = unknown
 
 // One identity across every environment, so installing one replaces another – the
 // accepted cost of not maintaining an identity per environment for a difference that is

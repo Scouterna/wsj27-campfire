@@ -20,7 +20,7 @@ deployment campfire "Staging" "deploymentStaging" {
   include *
   exclude appleShell->webApp
   exclude androidShell->webApp
-  description "The staging environment, with prod's services behind an ingress in Azure."
+  description "The staging environment, with its own services on prod's data in Azure."
 }
 
 deployment campfire "Prod" "deploymentProd" {

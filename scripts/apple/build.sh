@@ -1,6 +1,8 @@
 #!/bin/sh
 # Build the shell in one environment (Debug), for the iOS Simulator – or for a device,
-# when CAMPFIRE_DEVICE is set.
+# when CAMPFIRE_DEVICE is set – carrying this checkout's build version and commit so the
+# screen names what it was built from. CAMPFIRE_BUILD_NUMBER, when set, becomes the
+# bundle's build number.
 #
 # Usage:
 #   build.sh [local|dev|staging|prod]
@@ -37,6 +39,28 @@ if [ "$environment" = "Local" ] && [ -n "${CAMPFIRE_DEVICE:-}" ]; then
   fi
 fi
 
+# The build version is the release this checkout follows and how many commits since, as
+# the release scripts count them. The bundle's own version must be numeric, so it takes
+# the release alone. A build that cannot ask – no tags fetched, a shallow clone – still
+# builds, and the screen says 0.0.0 rather than nothing.
+root=$(cd ../.. && pwd)
+if version=$(cd "$root" && node scripts/release/build-version.ts apple); then
+  set -- "CAMPFIRE_BUILD_VERSION=$version" "CAMPFIRE_VERSION_NUMBER=${version%%+*}"
+else
+  echo "No build version – the shell will say 0.0.0." >&2
+  set --
+fi
+
+if commit=$(git -C "$root" rev-parse HEAD 2>/dev/null); then
+  set -- "$@" "CAMPFIRE_COMMIT=$commit"
+fi
+
+if [ -n "${CAMPFIRE_BUILD_NUMBER:-}" ]; then
+  set -- "$@" "CAMPFIRE_BUILD_NUMBER=$CAMPFIRE_BUILD_NUMBER"
+fi
+
+echo "Building $environment ${version:-0.0.0} (${commit:-unknown})" >&2
+
 # Word splitting is what carries the optional override here, so globbing is off for the
 # run rather than the expansion being quoted.
 set -f
@@ -49,4 +73,5 @@ exec xcodebuild build \
   -derivedDataPath .build \
   -skipMacroValidation \
   -skipPackagePluginValidation \
-  ${origin}
+  ${origin} \
+  "$@"

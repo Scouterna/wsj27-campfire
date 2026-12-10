@@ -1,54 +1,101 @@
 name: Preview web
 
-# Builds the web image from the dev branch and publishes it as :dev, which the dev site
-# runs (ADR 038). The dev branch holds work that may never ship, so nothing here works
-# out a version, creates a tag, or touches :staging or :prod – those belong to
-# release_web.yml and promote_web.yml.
+# Builds the web image on every push to dev and to main, so each branch has an image to
+# run that is not a release.
 #
-# Every push builds, whatever it touched and force-pushes included, because the branch
-# is recreated from main whenever it drifts and each recreation has to reach the site.
+# A push to dev publishes :dev, which the dev site runs (ADR 038). The job runs in the
+# dev environment there, so every move of :dev is a deployment linking to the site it
+# serves.
 #
-# The job runs in the dev environment, so every move of :dev is a deployment linking to
-# the site it serves. Nothing here deploys either – how the cluster notices a moved tag
-# is settled with the people who run it.
+# A push to main publishes :sha-<short>, an immutable pointer at that commit, for running
+# a specific commit by hand, and then moves :main, a moving pointer at main, to it.
+# Neither is deployed anywhere, so there is no environment and no deployment.
+#
+# Every push builds, whatever it touched and force-pushes included, so :main is always
+# main and the dev branch's recreation from main always reaches the site. Nothing here
+# works out a release, creates a tag, or names a release image – release_web.yml does
+# that when someone runs it, and the infrastructure repository decides what staging and
+# prod run.
+#
+# The image names the build it is: the release it builds on and how many of the web's
+# commits follow it, and the commit.
 
 on:
   push:
     branches:
       - dev
+      - main
 
-# A newer push makes the build in flight worthless, so it is canceled rather than left
-# to finish after the newer one and move :dev back. A canceled build publishes nothing,
-# because the tag is pushed only once the image is complete.
+# On dev a newer push makes the build in flight worthless, so it is canceled rather than
+# left to finish after the newer one and move :dev back. A canceled build publishes
+# nothing, because the tags are pushed only once the image is complete. On main every
+# commit must keep its :sha-<short>, and a queue holds only one waiting run, which a third
+# push would cancel, so each commit builds in a group of its own and the job after it
+# keeps :main from moving back.
 concurrency:
-  group: ${{ github.workflow }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref_name == 'main' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.ref_name == 'dev' }}
 
 jobs:
   preview:
-    # An amd64 runner, for the same reason as release_web.yml – the image is built for the
-    # cluster's platform only, and the build stage runs natively.
+    # An amd64 runner, because the image is built for amd64 and only for amd64 – the
+    # cluster's platform (ADR 026). The Dockerfile's build stage runs on the runner's own
+    # platform whatever the target, so nothing here runs under emulation either way.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # An empty name is no environment, so only dev records a deployment.
     environment:
-      name: dev
-      url: https://campfire.wsj27.scouterna.net
+      name: ${{ github.ref_name == 'dev' && 'dev' || '' }}
+      url: ${{ github.ref_name == 'dev' && 'https://campfire.wsj27.scouterna.net' || '' }}
     # Scoped to the job that needs it, which publishes the image.
     permissions:
       contents: read
       packages: write
+    outputs:
+      image: ${{ steps.build-info.outputs.image }}
+      short: ${{ steps.build-info.outputs.short }}
     steps:
+      # The whole history and every tag, because the build version counts from the
+      # newest release, and a shallow clone sees none.
       - name: Check out the repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-      - name: Work out the image
-        id: image
+      # Node alone runs build-version.ts – it reads nothing but git, so there is nothing
+      # to install.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .tool-versions
+
+      - name: Work out the build and the tag
+        id: build-info
         env:
+          BRANCH: ${{ github.ref_name }}
           REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
+
+          version="$(node scripts/release/build-version.ts web)"
+
           # A registry path is lowercase; a GitHub owner is not necessarily.
-          echo "image=ghcr.io/$(printf '%s' "$REPOSITORY" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+          image="ghcr.io/$(printf '%s' "$REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+
+          short="$(printf '%s' "$SHA" | cut -c1-7)"
+          if [ "$BRANCH" = "main" ]; then
+            tag="${image}:sha-${short}"
+          else
+            tag="${image}:dev"
+          fi
+
+          {
+            echo "image=${image}"
+            echo "short=${short}"
+            echo "tag=${tag}"
+            echo "version=${version}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
@@ -60,10 +107,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # No version is passed, so the image says 0.0.0 – what the dev site runs is not a
-      # release. It reads the cache the releases on main write, so the install layer is
-      # reused, and writes none of its own, because a branch that is thrown away
-      # would only crowd main's out of the cache.
+      # The install layer is the expensive one, and the Dockerfile is laid out so a
+      # source change reuses it. Main writes the cache every other build reads; dev writes
+      # none, because a branch that is thrown away would only crowd main's out of it.
       - name: Build and publish the image
         id: build
         uses: docker/build-push-action@v6
@@ -72,8 +118,12 @@ jobs:
           file: config/environments/prod/Dockerfile
           platforms: linux/amd64
           push: true
-          tags: ${{ steps.image.outputs.image }}:dev
+          tags: ${{ steps.build-info.outputs.tag }}
+          build-args: |
+            CAMPFIRE_VERSION=${{ steps.build-info.outputs.version }}
+            CAMPFIRE_COMMIT=${{ github.sha }}
           cache-from: type=gha
+          cache-to: ${{ github.ref_name == 'main' && 'type=gha,mode=max' || '' }}
 
       # Always, so a failed run says how far it got.
       - name: Summarize the preview
@@ -81,14 +131,69 @@ jobs:
         env:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
           DIGEST: ${{ steps.build.outputs.digest }}
-          IMAGE: ${{ steps.image.outputs.image }}
           SHA: ${{ github.sha }}
+          TAG: ${{ steps.build-info.outputs.tag }}
+          VERSION: ${{ steps.build-info.outputs.version }}
         run: |
           set -euo pipefail
           {
             echo "## Preview web"
             echo
             echo "- **Commit:** \`${SHA}\`"
-            echo "- **Image:** \`${IMAGE:-not worked out}:dev\`"
+            echo "- **Build version:** \`${VERSION:-not worked out}\`"
+            echo "- **Image:** \`${TAG:-not worked out}\`"
             echo "- **Digest:** \`${DIGEST:-not published}\` (${BUILD_OUTCOME:-skipped})"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Moves :main to the image of main's head, whichever commit's run this is. A group
+  # keeps only one waiting job and a newer one replaces it, so the job that survives the
+  # queue may be an older commit's; aiming at the head rather than at its own build means
+  # whichever move runs last still leaves :main at main. A head whose build has not
+  # finished yet is left to its own run.
+  main:
+    needs: preview
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: ${{ github.workflow }}-main-pointer
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Sign in to the registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Move :main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ needs.preview.outputs.image }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          SHORT: ${{ needs.preview.outputs.short }}
+        run: |
+          set -euo pipefail
+          head="$(gh api "repos/${REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
+          if [ "$head" = "$SHA" ]; then
+            target="${IMAGE}:sha-${SHORT}"
+          else
+            target="${IMAGE}:sha-$(printf '%s' "$head" | cut -c1-7)"
+          fi
+          if docker buildx imagetools inspect "$target" >/dev/null 2>&1; then
+            # A new manifest pointing at the image already pushed, so nothing is rebuilt.
+            docker buildx imagetools create --tag "${IMAGE}:main" "$target"
+            message="\`${IMAGE}:main\` is \`${target}\`."
+          else
+            message="main is at ${head}, whose image is not built yet, so its own run moves \`:main\`."
+          fi
+          echo "$message"
+          {
+            echo "## Move :main"
+            echo
+            echo "$message"
           } >> "$GITHUB_STEP_SUMMARY"

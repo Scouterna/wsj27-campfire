@@ -30,10 +30,22 @@ function insetOver(rect: DOMRect): string {
 }
 
 /**
+ * The inset an open popover rests at, as its stylesheet places it.
+ * @param element The popover, open.
+ * @returns The inset, as the `inset` property takes it.
+ */
+function restingInset(element: HTMLElement): string {
+  const style = getComputedStyle(element)
+  return `${style.top} ${style.right} ${style.bottom} ${style.left}`
+}
+
+/**
  * Lets a manual popover grow from where it sits in the page to fill the screen, and
  * shrink back. The element stays where it is in the tree the whole time, so nothing in it
- * is rebuilt; the top layer lifts it over everything, and its stylesheet decides how it
- * looks in each place. Escape shrinks it back as well.
+ * is rebuilt. The top layer lifts it over the page, and its stylesheet decides how it
+ * looks in each place and where full screen ends – the animation runs to and from that
+ * resting place, so nothing the stylesheet keeps clear, such as the environment marker,
+ * is covered on the way. Escape shrinks it back as well.
  *
  * The element's parent has to keep the element's place while it is lifted out, because
  * shrinking back aims for the parent's top and the height the element had.
@@ -59,7 +71,7 @@ export function useFullScreen(ref: RefObject<HTMLElement | null>): FullScreen {
       element.animate(
         [
           { borderRadius: radius, inset: insetOver(from) },
-          { borderRadius: "0px", inset: "0px" },
+          { borderRadius: "0px", inset: restingInset(element) },
         ],
         { duration, easing: "ease" },
       )
@@ -87,7 +99,7 @@ export function useFullScreen(ref: RefObject<HTMLElement | null>): FullScreen {
     const to = new DOMRect(place.left, place.top, place.width, placeRef.current.height)
     const animation = element.animate(
       [
-        { borderRadius: "0px", inset: "0px" },
+        { borderRadius: "0px", inset: restingInset(element) },
         { borderRadius: placeRef.current.radius, inset: insetOver(to) },
       ],
       { duration, easing: "ease" },

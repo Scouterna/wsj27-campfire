@@ -335,4 +335,6 @@ The web image, the Android shell, and the Apple shell each have their own CalVer
 
 A push to the `dev` branch earns no version. It builds the web image dev runs and nothing else, because that branch never merges into `main`.
 
-`pnpm version:next <android|apple|web>` prints an artifact's next version. [Release](docs/guidebook/maintenance/release.md) has the rest, including how the web reaches dev, staging, and prod ([ADR 035](docs/decisions/035-promote-the-web-by-moving-environment-tags.md), [ADR 038](docs/decisions/038-run-the-dev-branch-on-dev-and-every-release-on-staging.md)).
+A merge to `main` cuts no version – its commits count toward the next one. Each artifact is released only when someone runs its release workflow, which creates a GitHub Release with the commits it covers as its notes, and staging and prod run the version pinned for them in the infrastructure repository ([ADR 043](docs/decisions/043-release-on-demand-and-let-the-infrastructure-repository-pin-staging-and-prod.md)).
+
+`pnpm version:next <android|apple|web>` prints an artifact's next version, `version:build` the version a build carries now – `2026.22.0+3` outside a release – and `version:changelog` the next release's notes. [Release](docs/guidebook/maintenance/release.md) has the rest, including how the web reaches dev, staging, and prod ([ADR 038](docs/decisions/038-run-the-dev-branch-on-dev-and-every-release-on-staging.md)).

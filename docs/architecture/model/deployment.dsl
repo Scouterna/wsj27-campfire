@@ -113,12 +113,13 @@ deploymentEnvironment "Dev" {
   devAndroid -> devIngress "Loads the application from"
 }
 
-# Staging has a web image of its own in front of prod's back-end, so a release is tried
-# against the data and the sign-in it will meet once promoted.
+# Staging is prod without its side effects: services of its own that read prod's real
+# Scoutnet project and sign in through ScoutID's production realm, so a release is tried
+# against the data and the sign-in it will meet on prod.
 deploymentEnvironment "Staging" {
 
   deploymentNode "Azure" {
-    description "The cloud that hosts the staging site at staging.campfire.wsj27.se."
+    description "The cloud that hosts the staging site at campfire.staging.wsj27.scouterna.net."
     technology "Microsoft Azure"
 
     deploymentNode "Kubernetes cluster" {
@@ -131,31 +132,31 @@ deploymentEnvironment "Staging" {
       }
 
       deploymentNode "Web" {
-        description "The published web image, serving the built application."
+        description "The web image at the version the infrastructure repository pins."
         technology "Caddy 2, container"
         stagingWeb = containerInstance webApp
       }
 
       deploymentNode "Auth service" {
-        description "Prod's auth service, which the staging site shares."
+        description "Staging's own auth service, scaled to zero between acceptance rounds."
         technology "Python, container"
         stagingAuth = softwareSystemInstance authService
       }
 
       deploymentNode "Participants service" {
-        description "Prod's participants service, which the staging site shares."
+        description "Staging's own participants service, scaled to zero between acceptance rounds."
         technology "Python, container"
         stagingProject = softwareSystemInstance participantsService
       }
 
       deploymentNode "Cases service" {
-        description "Prod's cases service, which the staging site shares."
+        description "Staging's own cases service, scaled to zero between acceptance rounds."
         technology "Python, container"
         stagingCases = softwareSystemInstance casesService
       }
 
       stagingDatabase = infrastructureNode "Postgres" {
-        description "Prod's database, where the shared cases service keeps its cases."
+        description "Staging's own database, where its cases service keeps synthetic cases."
         technology "PostgreSQL"
       }
 
@@ -175,7 +176,7 @@ deploymentEnvironment "Staging" {
   }
 
   deploymentNode "Scouterna" {
-    description "Scouterna's own systems, with ScoutID's production realm."
+    description "Scouterna's own systems, with ScoutID's production realm and prod's project."
     technology "Keycloak, Scoutnet"
     softwareSystemInstance scoutid
     softwareSystemInstance scoutnet
@@ -201,7 +202,7 @@ deploymentEnvironment "Prod" {
       }
 
       deploymentNode "Web" {
-        description "The published web image, serving the built application."
+        description "The web image at the version the infrastructure repository pins."
         technology "Caddy 2, container"
         prodWeb = containerInstance webApp
       }

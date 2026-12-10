@@ -74,8 +74,18 @@
     --color-tone-empty: color-mix(in srgb, var(--color-ink) 14%, var(--color-paper));
     --color-tone-info-ink: #456a72;
     --color-tone-info-mark: #5e8a93;
+    --color-tone-info-wash: #dce7e9;
     --color-tone-positive-ink: #2e4b36;
     --color-tone-positive-wash: #dce8de;
+
+    /* The top of the viewport as a surface reaching it lays itself out: the block the
+       environment marker takes there, its stretch under the safe area included, and
+       the safe area still left to clear below it – all of it, where no marker is drawn,
+       and none, where the marker already covers it. The marker's stylesheet sets both
+       while one is on the page, so without one every surface sits exactly where it
+       would with no marker at all. */
+    --environment-marker-block: 0px;
+    --safe-area-top: env(safe-area-inset-top, 0px);
 
     /* The corners of a control, a default surface, a large surface, the full pill, and a
        tag – squarer than any pill, because a pill is something to press and a tag only

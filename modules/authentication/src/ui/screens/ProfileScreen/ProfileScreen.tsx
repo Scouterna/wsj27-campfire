@@ -1,3 +1,4 @@
+import { host, shortCommit } from "@scouterna/wsj27-campfire-host"
 import {
   Button,
   Callout,
@@ -33,6 +34,9 @@ import "./ProfileScreen.css"
  * While Campfire is shown as somebody else the page says so and offers the way back to
  * the person's own account, because nothing else in the application does, and that way
  * back is the only way out.
+ *
+ * It ends naming the running build, on prod too, so whoever reports a problem can say
+ * which build they saw it in.
  *
  * @returns The screen.
  */
@@ -99,6 +103,9 @@ export function ProfileScreen(): ReactElement {
           />
         </div>
       )}
+      <p className="profile-screen-build">
+        Version {host.build.version} · {shortCommit(host.build.commit)}
+      </p>
     </>
   )
 }
