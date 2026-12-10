@@ -1,7 +1,7 @@
 # The dev environment's containers: Caddy as the front door, the real wsj27-auth-api
 # against the real ScoutID, the real project API, and the web application's own dev
-# server. Serves http://localhost:8000, the same origin every environment serves, so
-# the browser and the shells cannot tell which one is running.
+# server. Serves the checkout's one origin, as every environment does, so the browser
+# and the shells never know which one is running.
 #
 # `pnpm start:dev` generates the signing key the auth service reads and brings this up;
 # the credentials in the .env beside this file are yours to write. The prod environment
@@ -11,8 +11,18 @@
 services:
   ingress:
     image: caddy:2-alpine
+    # Published on the checkout's own front-door port. Inside, the ingress listens on the
+    # main checkout's in every checkout, because that is the port in the auth service's
+    # public URL, which the project API reaches from inside this container.
     ports:
-      - "8000:8000"
+      - "${CAMPFIRE_PORT_FRONT_DOOR:?start this with pnpm start:dev or pnpm start:prod}:${CAMPFIRE_HANDOFF_PORT}"
+    # What the Caddyfile reads: a worktree's name, for its hand-off prefix, and the ports
+    # it listens on and proxies to. A main checkout has no name, and hands in one that
+    # no folder's name can be.
+    environment:
+      CAMPFIRE_NAME: ${CAMPFIRE_WORKTREE:?start this with pnpm start:dev or pnpm start:prod}
+      CAMPFIRE_HANDOFF_PORT: ${CAMPFIRE_HANDOFF_PORT}
+      CAMPFIRE_CONTAINER_WEB_PORT: ${CAMPFIRE_CONTAINER_WEB_PORT}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     # No depends_on, because it orders starts, not readiness. Caddy answers 502 until
@@ -43,9 +53,12 @@ services:
       PORT: 8000
       # The address the *browser* reaches the service on – through the ingress, never the
       # container directly – so the Keycloak callback and every cookie land on the one
-      # origin the whole stack shares.
-      PUBLIC_URL: http://localhost:8000/api/auth
-      ALLOWED_REDIRECT_DOMAINS: localhost:8000
+      # origin the whole stack shares. In a worktree it is the main checkout's origin with
+      # the worktree's hand-off prefix, the only place ScoutID returns a sign-in to, and
+      # the redirects allowed stay that origin's, where the ingress has moved every return
+      # address by the time the service reads it.
+      PUBLIC_URL: ${CAMPFIRE_AUTH_PUBLIC_URL}
+      ALLOWED_REDIRECT_DOMAINS: localhost:${CAMPFIRE_HANDOFF_PORT}
       # Generated on first run and exported by the start script, which is why compose is
       # not the way to bring these containers up by hand.
       SIGNING_KEY: ${CAMPFIRE_SIGNING_KEY:?start this with pnpm start:dev or pnpm start:prod}
@@ -59,7 +72,7 @@ services:
 
   # The real project API, built fresh from its repository's dev branch like the auth
   # service above. It verifies a token by fetching the JWKS at the auth service's public
-  # URL, http://localhost:8000/api/auth/certs – an address that reaches the front door
+  # URL, which is on the main checkout's origin – an address that reaches the front door
   # only from inside the ingress's own network namespace, which is why this container
   # shares it instead of getting its own. The ingress reaches it as localhost:8001, and
   # the auth service as ingress:8001.
@@ -73,7 +86,7 @@ services:
       # Explicit, with the trailing slash its URL joining needs, because the derived
       # default builds the discovery URL from the incoming request and lands outside
       # /api/auth.
-      OIDC_SERVER_PATH: http://localhost:8000/api/auth/
+      OIDC_SERVER_PATH: ${CAMPFIRE_AUTH_PUBLIC_URL}/
       # Where the ingress serves the service, whose prefix it strips, so the docs page asks
       # for its schema there rather than at the origin's root, where the web answers.
       ROOT_PATH: /api/project
@@ -132,12 +145,16 @@ services:
     # The package's own start rather than the root's `start:web`, because that wrapper
     # frees the port with the host tooling in scripts/start/helpers.sh, which inside a
     # container finds pid 1 listening and tries to stop the container it is running in.
-    command: sh -c "corepack enable && pnpm install --frozen-lockfile --store-dir /campfire/node_modules/.pnpm-store && pnpm --filter @scouterna/wsj27-campfire-web start"
-    # The build the page names, worked out on the host by the start script, because the
-    # container has no git to ask.
     environment:
+      # The main checkout's slot, whichever checkout is mounted, so Vite listens on the
+      # declared port the ingress proxies to. Stated because the mounted worktree's .git
+      # file names a path on the host, which nothing in the container could follow.
+      CAMPFIRE_SLOT: "0"
+      # The build the page names, worked out on the host by the start script, because the
+      # container has no git to ask.
       CAMPFIRE_VERSION: ${CAMPFIRE_VERSION:-}
       CAMPFIRE_COMMIT: ${CAMPFIRE_COMMIT:-}
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile --store-dir /campfire/node_modules/.pnpm-store && pnpm --filter @scouterna/wsj27-campfire-web start"
     volumes:
       - ../../..:/campfire
       - web_root_modules:/campfire/node_modules

@@ -7,7 +7,7 @@
 #
 # The environment defaults to local and the task to assemble; install puts the build on
 # the device ANDROID_SERIAL names. CAMPFIRE_BUILD_NUMBER, when set, becomes the version
-# code.
+# code, and CAMPFIRE_WEB_ORIGIN the origin the local flavor loads.
 
 set -eu
 
@@ -53,6 +53,12 @@ fi
 
 if [ -n "${CAMPFIRE_BUILD_NUMBER:-}" ]; then
   set -- "$@" "-Pcampfire.build=$CAMPFIRE_BUILD_NUMBER"
+fi
+
+# A worktree's local shell loads the worktree's own origin, which the start script hands
+# in; without one the flavor keeps the origin it declares.
+if [ -n "${CAMPFIRE_WEB_ORIGIN:-}" ]; then
+  set -- "$@" "-Pcampfire.webOrigin=$CAMPFIRE_WEB_ORIGIN"
 fi
 
 echo "Building $environment ${version:-0.0.0} (${commit:-unknown})" >&2

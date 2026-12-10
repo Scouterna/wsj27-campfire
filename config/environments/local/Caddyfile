@@ -1,15 +1,48 @@
 # The local environment: everything on this machine, with the mock standing in for the
 # whole back-end. Sign-in is a persona picker, and nothing reaches the network.
 #
-# The front doors all serve http://localhost:8000, so the web application and
-# the shells cannot tell which of them is running.
+# A checkout's front doors all serve its one origin, so the web application and the
+# shells never know which environment is running.
 #
 # One Caddy config per way Campfire is served, one folder per environment:
 #   local/Caddyfile       this one – `pnpm start:local`, the mock back-end
 #   dev/Caddyfile         `pnpm start:dev`, the real back-end in containers
 #   prod/Caddyfile        `pnpm start:prod`, the built image against the real back-end
 #   prod/image.Caddyfile  inside the image, wherever it is deployed
-:8000 {
+{
+	# Every checkout's local environment runs a Caddy of its own, and each would claim
+	# the one default admin port.
+	admin off
+}
+
+# The checkout's own front-door port, and its mock and web below, are handed in by the
+# start script from config/ports/ports.txt. Left empty, the address would be Caddy's
+# default port, so a missing one reads as a port that is none and Caddy refuses to
+# start rather than take a port another server holds.
+:{$CAMPFIRE_PORT_FRONT_DOOR:unset} {
+	# The hand-off: a ScoutID sign-in returns only under the main checkout's origin, so a
+	# worktree's sign-in comes back as /api/__worktree__/<name>/… and is redirected here
+	# to http://<name>.localhost/…. The name is one DNS label and the target is always
+	# under .localhost, which resolves to this machine, so no request can send a browser
+	# anywhere else. Under /api/, because a service worker left on this origin passes
+	# that to the network. The same rule is in every environment's Caddyfile and in the
+	# shared front door, scripts/front-door/front-door.sh, since whichever of them holds
+	# the main checkout's port answers it.
+	@handoff {
+		path_regexp handoff ^/api/__worktree__/([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(/.*)?$
+	}
+	handle @handoff {
+		map {query} {handoff_query} {
+			"" ""
+			default "?{query}"
+		}
+		map {re.handoff.3} {handoff_path} {
+			"" "/"
+			default "{re.handoff.3}"
+		}
+		redir http://{re.handoff.1}.localhost{handoff_path}{handoff_query} 302
+	}
+
 	# Everything the back-end owns goes to the mock: the auth service, the project API,
 	# the CMS's handbook, and under /__mock__ its ScoutID stand-in and control surface.
 	# Anything not listed here is the web application's. handle rather than handle_path,
@@ -21,12 +54,12 @@
 	# otherwise fall through and answer with the web application's index.html.
 	@auth path /api/auth /api/auth/*
 	handle @auth {
-		reverse_proxy localhost:8003
+		reverse_proxy localhost:{$CAMPFIRE_PORT_MOCK}
 	}
 
 	@project path /api/project /api/project/*
 	handle @project {
-		reverse_proxy localhost:8003
+		reverse_proxy localhost:{$CAMPFIRE_PORT_MOCK}
 	}
 
 	# The CMS's handbook, which the mock serves from its seed. Only the handbook's read
@@ -34,17 +67,19 @@
 	# reads a deployed CMS's handbook instead, which it publishes openly – such as
 	# https://campfire.wsj27.se, to show the real one to a mock persona. Its ingress
 	# routes by host, so the request carries the upstream's host rather than this one's.
+	# What starts this Caddy sets the variable to the mock when nobody else has, because
+	# a default written here could not name the mock's port.
 	handle /services/cms/* {
-		reverse_proxy {$CAMPFIRE_CMS:localhost:8003} {
+		reverse_proxy {$CAMPFIRE_CMS} {
 			header_up Host {upstream_hostport}
 		}
 	}
 
 	handle /__mock__/* {
-		reverse_proxy localhost:8003
+		reverse_proxy localhost:{$CAMPFIRE_PORT_MOCK}
 	}
 
 	handle {
-		reverse_proxy localhost:3000
+		reverse_proxy localhost:{$CAMPFIRE_PORT_WEB}
 	}
 }

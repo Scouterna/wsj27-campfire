@@ -16,19 +16,21 @@ pnpm start:local        # the whole system at http://localhost:8000
 
 From there, `pnpm start:guidebook` serves this guidebook on port 3001 and `pnpm start:storybook` the component catalog on 3002. Before handing work back, run the [checks](./checks).
 
+A worktree runs beside the clone it was added from, at an address and on ports of its own, and every start script prints the address it answers at. [Worktrees](./worktrees) has the steps a machine needs once for that, and where the dev environment's credentials are kept.
+
 ## The shared toolchain
 
 Node is pinned in `.tool-versions`, so asdf or mise installs the right version, and a hand-installed Node 24 works just as well. The deployable image builds on the same version, spelled out rather than floating, so what builds locally and what builds for release run on one runtime ([ADR 026](/decisions/026-publish-the-web-application-as-a-container-image)). pnpm is not installed separately – `packageManager` in `package.json` pins it, and Corepack, which ships with Node, activates it.
 
-`pnpm install` also points git at `.githooks`, so the [hooks](./checks) are wired up by installing and nobody has to remember a second command ([ADR 008](/decisions/008-check-commits-with-git-hooks)).
+`pnpm install` also points git at `.githooks`, so the [hooks](./checks) are wired up by installing and nobody has to remember a second command ([ADR 008](/decisions/008-check-commits-with-git-hooks)). One of them sets a new worktree up as git creates it.
 
 Two install policies matter before adding a dependency ([ADR 005](/decisions/005-pin-every-dependency-and-let-new-releases-age)). Every version is pinned exactly, and a release younger than three days is refused, so a version published this week may simply not install. An unmet peer dependency fails the install rather than warning, which is why a few packages sit in the root `devDependencies` with nothing importing them – another package declares them as required peers.
 
-| Tool                  | Needed for                                                                   | Install                                 |
-| --------------------- | ---------------------------------------------------------------------------- | --------------------------------------- |
-| Caddy                 | The front door of the local environment, on port 8000, and the walk-throughs | `brew install caddy`                    |
-| Docker                | The dev and prod environments, the deployable image, and the C4 diagrams     | Docker Desktop                          |
-| Playwright's Chromium | `pnpm test:web:ui`                                                           | `pnpm exec playwright install chromium` |
+| Tool                  | Needed for                                                                             | Install                                 |
+| --------------------- | -------------------------------------------------------------------------------------- | --------------------------------------- |
+| Caddy                 | The front door of the local environment, the names of worktrees, and the walk-throughs | `brew install caddy`                    |
+| Docker                | The dev and prod environments, the deployable image, and the C4 diagrams               | Docker Desktop                          |
+| Playwright's Chromium | `pnpm test:web:ui`                                                                     | `pnpm exec playwright install chromium` |
 
 Caddy is the only host-installed piece of the local stack, and `pnpm start:local` refuses to run without it. The walk-throughs start the same stack themselves, or reuse one that is already running, so they need Caddy too. Docker carries three separate jobs: the dev and prod environments run their containers through Compose, `pnpm build:image` builds the deployable image, and the architecture scripts run Structurizr in a container to serve, render, and validate the C4 model ([ADR 030](/decisions/030-model-the-architecture-as-c4-in-structurizr)). None of it is needed to work on the web application against the local stack.
 

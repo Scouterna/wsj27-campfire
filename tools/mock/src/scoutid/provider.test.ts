@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest"
 
 import { personas } from "../../seed/personas/index.ts"
 import { clock } from "../testing/clock.ts"
-import { InvalidGrant, ScoutId, type UpstreamTokens } from "./provider.ts"
+import { InvalidGrant, ScoutId, scoutIdUrl, scoutIdUrlAt, type UpstreamTokens } from "./provider.ts"
+
+// A worktree answers over plain http at a name under .localhost, which the rule takes
+// for an address that should be https.
+/* eslint-disable unicorn/prefer-https */
 
 const persona = personas.get("admin@wsj.se")!
 const verifier = "a-verifier-long-enough-to-stand-for-one"
@@ -27,6 +31,13 @@ function signedIn(scoutId: ScoutId): { code: string; location: URL; sessionId: s
 }
 
 describe("the ScoutID stand-in", () => {
+  it("answers on the checkout's own origin, the main checkout's unless told another", () => {
+    expect(scoutIdUrl).toBe("http://localhost:8000/__mock__/scoutid/")
+    expect(scoutIdUrlAt("http://campfire-44-poll.localhost")).toBe(
+      "http://campfire-44-poll.localhost/__mock__/scoutid/",
+    )
+  })
+
   it("refuses a client, a return address, or a response type it does not know", () => {
     const scoutId = new ScoutId(Date.now)
 

@@ -12,66 +12,193 @@
 # The repository root, so a sourcing script can run from anywhere.
 repository=$(cd "$(dirname "$0")/../.." && pwd)
 
+# What a checkout runs on, and what is its own. `die`, `listeners`, and `describe` live
+# there, because the worktree scripts need them without the rest of this file.
+# shellcheck source=scripts/worktree/checkout.sh
+. "$repository/scripts/worktree/checkout.sh"
+# shellcheck source=scripts/front-door/front-door.sh
+. "$repository/scripts/front-door/front-door.sh"
+
 # The processes the script started, as "name:pgid" pairs. Each runs in a process group
 # of its own, so one signal stops everything under it – pnpm, the node it spawned, and
 # the sed prefixing its output.
 processes=""
 
-die() {
-  echo >&2
-  echo "$*" >&2
-  exit 1
-}
-
-# The pids listening on a TCP port. Empty when the port is free.
-listeners() {
-  lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | sort -u
-}
-
 pgid_of() {
   ps -o pgid= -p "$1" 2>/dev/null | tr -d ' '
 }
 
-describe() {
-  ps -o command= -p "$1" 2>/dev/null | cut -c1-100
+# Runs compose for one of this checkout's environments: compose <dev|prod> <args…>.
+# The project is named here and never by the compose file, so a worktree's containers
+# and data are its own and the main checkout keeps the ones it has.
+compose() {
+  compose_environment=$1
+  shift
+  if [ "$compose_environment" = "prod" ]; then
+    compose_project=$CAMPFIRE_PROJECT_PROD
+  else
+    compose_project=$CAMPFIRE_PROJECT_DEV
+  fi
+  docker_cli compose --project-name "$compose_project" \
+    --file "$CAMPFIRE_ROOT/config/environments/$compose_environment/compose.yaml" "$@"
 }
 
-# Stop whatever listens on a port, and say what it was – an earlier run, a server a
-# crashed terminal left behind, or a node whose wrapper died. Docker's port proxy is the
-# exception, because the containers behind it hold the port, so they are what is stopped.
+# Whether an environment's compose project is this checkout's to bring up or take down:
+# project_is_ours <dev|prod>. It is not when another folder's containers, running or
+# stopped, carry its name – another main checkout, such as a second clone, runs under
+# the same names. `project_owner` is then that folder.
+project_is_ours() {
+  if [ "$1" = "prod" ]; then
+    project_owner=$(project_foreign_folder "$CAMPFIRE_PROJECT_PROD" "$CAMPFIRE_ROOT")
+  else
+    project_owner=$(project_foreign_folder "$CAMPFIRE_PROJECT_DEV" "$CAMPFIRE_ROOT")
+  fi
+  [ -z "$project_owner" ]
+}
+
+# Whether a process is Docker's own: is_docker <pid>. One that holds a port holds it for
+# a container, so stopping it frees nothing and takes every container on the machine
+# with it. Read from the whole command line, which `describe` cuts short.
+is_docker() {
+  case "$(ps -o command= -p "$1" 2>/dev/null)" in
+    *com.docker* | *Docker.app* | *docker-proxy* | *dockerd*) return 0 ;;
+  esac
+  return 1
+}
+
+# Frees a port this checkout is about to take, and says what held it: free_port <name>
+# <port>. A process is stopped whatever it is – an earlier run, a server a crashed
+# terminal left behind, or a node whose wrapper died.
+#
+# Docker and the shared front door are never signaled. Docker holds a port for a
+# container: this checkout's own containers are taken down, and anyone else's fail the
+# start with nothing stopped. The shared front door answers for every other checkout,
+# and has already let go of the one port a main checkout shares with it.
 free_port() {
   name=$1
   port=$2
+
+  if docker_installed && docker_answers; then
+    free_published=$(docker_publishes "$port")
+    if [ -n "$free_published" ]; then
+      free_containers "$name" "$port" "$free_published"
+    fi
+  fi
+
   pids=$(listeners "$port")
   [ -z "$pids" ] && return 0
 
+  # Every holder is looked at before any is signaled, so a start that fails stops
+  # nothing on its way.
+  free_front_door=$(front_door_pid)
   for pid in $pids; do
-    command=$(describe "$pid")
-    case "$command" in
-      *com.docker*)
-        echo "Port $port ($name) is held by Docker – stopping the dev and prod environments' containers."
-        # A name of its own, because POSIX sh has no `local` and a caller still reads its
-        # own `environment` after this returns.
-        for compose_environment in dev prod; do
-          docker compose --file "$repository/config/environments/$compose_environment/compose.yaml" \
-            down >/dev/null 2>&1 || true
-        done
-        ;;
-      *)
-        echo "Port $port ($name) is taken by pid $pid – stopping it."
-        echo "  $command"
-        kill -TERM "$pid" 2>/dev/null || true
-        ;;
-    esac
+    if [ "$pid" = "$free_front_door" ]; then
+      die "Port $port ($name) is held by the shared front door, which a start never stops – pnpm stop:front-door does."
+    fi
+    if is_docker "$pid"; then
+      die "Port $port ($name) is held by Docker, which would not say for which container – nothing was stopped.
+  pid $pid, $(describe "$pid")"
+    fi
+  done
+
+  for pid in $pids; do
+    echo "Port $port ($name) is taken by pid $pid – stopping it."
+    echo "  $(describe "$pid")"
+    kill -TERM "$pid" 2>/dev/null || true
   done
 
   wait_for_port_to_free "$port" 50 && return 0
 
   echo "Still listening on $port after five seconds – killing."
   for pid in $(listeners "$port"); do
+    # What took the port in the meantime is held to the same rule.
+    [ "$pid" = "$(front_door_pid)" ] && continue
+    is_docker "$pid" && continue
     kill -KILL "$pid" 2>/dev/null || true
   done
   wait_for_port_to_free "$port" 20 || die "Port $port could not be freed. Look at: lsof -nP -iTCP:$port"
+}
+
+# The Docker half of `free_port`: free_containers <name> <port> <what docker_publishes
+# said>. Fails the script, with nothing stopped, when any container on the port is not
+# this checkout's, or shares its compose project with another folder's containers,
+# because a project is taken down whole.
+free_containers() {
+  while IFS='|' read -r free_container free_project free_folder free_label; do
+    [ -n "$free_container" ] || continue
+    container_is_ours "$free_project" "$free_folder" "$free_label" \
+      || die "Port $2 ($1) is published by Docker for $free_container, which is not this checkout's – nothing was stopped.
+  ${free_project:-no compose project}, ${free_folder:-no folder}"
+    [ -z "$free_label" ] || continue
+    free_foreign=$(project_foreign_folder "$free_project" "$CAMPFIRE_ROOT" </dev/null)
+    [ -z "$free_foreign" ] \
+      || die "Port $2 ($1) is published by Docker for $free_container, whose compose project $free_project also holds containers started from $free_foreign – nothing was stopped.
+  Stop them from that folder first."
+  done <<LIST
+$3
+LIST
+
+  free_taken=""
+  while IFS='|' read -r free_container free_project free_folder free_label; do
+    [ -n "$free_container" ] || continue
+    if [ -n "$free_label" ]; then
+      echo "Port $2 ($1) is held by this checkout's architecture server – stopping its container."
+      docker_cli stop "$free_container" </dev/null >/dev/null 2>&1 || true
+      continue
+    fi
+    case " $free_taken " in
+      *" $free_project "*) continue ;;
+    esac
+    free_taken="$free_taken $free_project"
+    echo "Port $2 ($1) is held by this checkout's own containers – taking $free_project down."
+    # By name alone and from a directory that always exists and is no checkout, so the
+    # compose file's variables need no values.
+    (cd / && docker_cli compose --project-name "$free_project" down) \
+      </dev/null >/dev/null 2>&1 || true
+  done <<LIST
+$3
+LIST
+
+  wait_for_port_to_free "$2" 100 \
+    || die "Port $2 ($1) is still published by Docker after this checkout's containers were taken down."
+}
+
+# Settles this checkout with the shared front door. A worktree is put behind it: its
+# route written, and the front door running and knowing it. A main checkout has no name
+# there, so it only claims the port it shares with the front door, before anything is
+# freed or built, and keeps it until `leave_front_door`. A running front door lets go of
+# the port, and none is started.
+#
+# `names_reason` is empty when the worktree's name answers, and why it does not
+# otherwise. That never fails a start, because every checkout still answers on its own
+# ports.
+join_front_door() {
+  names_reason=""
+  if is_main "$CAMPFIRE_ROOT"; then
+    machine_home_usable || return 0
+    front_door_claim
+    front_door_refresh || true
+    return 0
+  fi
+  if ! machine_home_usable; then
+    names_reason="the machine directory $(machine_home) cannot be written"
+    echo "The names do not answer: $names_reason."
+    return 0
+  fi
+  with_lock register_route "$CAMPFIRE_ROOT" || true
+  front_door_ensure || names_reason=$front_door_reason
+  if [ -n "$names_reason" ]; then
+    echo "The names do not answer: $names_reason."
+  fi
+}
+
+# Gives the shared port back once a main checkout's servers have stopped, so the front
+# door carries the hand-off again. A worktree has nothing to give back.
+leave_front_door() {
+  is_main "$CAMPFIRE_ROOT" || return 0
+  machine_home_usable || return 0
+  front_door_unclaim
+  front_door_refresh || true
 }
 
 # Polls in tenths of a second, up to the count given.
@@ -244,6 +371,10 @@ on_exit() {
   status=$?
   trap - INT TERM EXIT
   stop_processes
+  # What a script does once its servers are gone, such as giving a port back.
+  if command -v after_stop >/dev/null 2>&1; then
+    after_stop
+  fi
   echo "Stopped."
   exit "$status"
 }

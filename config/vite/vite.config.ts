@@ -1,9 +1,15 @@
 import react from "@vitejs/plugin-react"
+import { fileURLToPath } from "node:url"
 import { defineConfig, type Plugin } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
 
 import { headCommit, readBuildVersion } from "../../scripts/release/history.ts"
 import { isBuildVersion } from "../../scripts/release/version.ts"
+import { checkout } from "../../scripts/worktree/checkout.ts"
+
+// The repository root, resolved from this file's location, because Vite runs from
+// whichever app was started.
+const root = fileURLToPath(new URL("../..", import.meta.url))
 
 /**
  * Reads one fact about the build from the environment, or from git when none is given.
@@ -82,7 +88,7 @@ function campfireBuild(): Plugin {
 // that uses it (ADR 006). Vite resolves `root` from the working directory rather than
 // from this file's location, so `index.html`, `src/`, and `build.outDir` below all stay
 // relative to whichever app was started – which is what lets one file serve them all.
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   // Vite's default is "public" – named "assets" here instead, so a favicon or an
   // icon that never passes through the bundler still reads as project vocabulary
   // rather than a framework convention.
@@ -171,15 +177,16 @@ export default defineConfig({
     // server is visible on the local network while it runs.
     host: true,
 
-    // Written down rather than left to Vite's default, which VitePress shares, because
-    // the guidebook would take 5173 first and this server would then fail outright, as
-    // strictPort below refuses to move.
-    port: 3000,
+    // The checkout's own port for the web, from config/ports/ports.txt. It is read only
+    // where a dev server is about to listen, so a build still runs in a worktree that
+    // has no ports yet – and never under Vitest, which calls itself a server and starts
+    // none.
+    ...(command === "serve" &&
+      process.env["VITEST"] === undefined && { port: checkout(root).ports.web }),
 
-    // The local Caddy on 8000 – the one origin the browser and the shells use – proxies
-    // here, and a port that quietly shifted would read as the whole app being down.
-    // Caddy routes the back-end paths, with no proxy here, so this server serves the
-    // application and nothing else.
+    // The checkout's front door proxies here, and a port that quietly shifted would read
+    // as the whole app being down. Caddy routes the back-end paths, with no proxy here,
+    // so this server serves the application and nothing else.
     strictPort: true,
   },
 
@@ -189,4 +196,4 @@ export default defineConfig({
     // bug that shows up as hooks failing for no visible reason.
     dedupe: ["react", "react-dom"],
   },
-})
+}))

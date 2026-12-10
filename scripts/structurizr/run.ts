@@ -3,7 +3,7 @@
 // with a message that names it.
 //
 // Subcommands:
-//   layout  – serve Structurizr local on localhost to arrange each view's layout
+//   layout  – serve Structurizr local on the checkout's own port to arrange each view's layout
 //   export  – render every view to a self-contained SVG under docs/architecture/diagrams
 //   check   – validate the workspace parses, then inspect it for missing descriptions
 //             and unlabeled relationships
@@ -13,21 +13,25 @@
 
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { existsSync, readdirSync, readFileSync, rmSync, utimesSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, utimesSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
+import { checkout } from "../worktree/checkout.ts"
+
 const here = path.dirname(fileURLToPath(import.meta.url))
-const repoRoot = path.join(here, "..", "..")
+// Resolved, because the label below is compared with the path the stop command resolves
+// for the same checkout.
+const repoRoot = realpathSync(path.join(here, "..", ".."))
 const archDir = path.join(repoRoot, "docs", "architecture")
 
 // The container's data directory, which is also where Structurizr local looks for the
 // workspace. Mounting the model here serves every subcommand.
 const dataDir = "/usr/local/structurizr"
 
-// The port the layout server listens on, coordinated by hand with the repository's other
-// servers rather than left to a default.
-const port = 3003
+// The label the layout server's container carries, naming the checkout that started it,
+// so a checkout stops its own container and never another's.
+const checkoutLabel = "se.scouterna.wsj27-campfire.checkout"
 
 // The pinned local image, tagged with a digest of the Dockerfile, so a bumped `FROM` line
 // builds the new image instead of finding the old one under a stable name.
@@ -81,13 +85,18 @@ function ensureImage(): void {
 }
 
 /**
- * Stop every running container that publishes the layout port, naming each, so a second
- * start replaces the first rather than failing on a busy port, as the other servers do.
- * A holder that is not a container is left to Docker's own busy-port error, because
- * finding an arbitrary process by port has no cross-platform way.
+ * Frees the layout port of an earlier run by this checkout: a container publishing it
+ * that carries this checkout's label is stopped and named, so a second start replaces
+ * the first rather than failing on a busy port, as the other servers do. Any other
+ * container there is another checkout's or another project's, so it is named and the
+ * start fails with nothing stopped. A holder that is not a container is left to
+ * Docker's own busy-port error, because finding an arbitrary process by port has no
+ * cross-platform way.
+ * @param port - The checkout's port for the layout server.
  */
-function freePort(): void {
-  const args = ["ps", "--filter", `publish=${port.toString()}`, "--format", "{{.ID}} {{.Image}}"]
+function freePort(port: number): void {
+  const format = `{{.ID}} {{.Image}} {{.Label "${checkoutLabel}"}}`
+  const args = ["ps", "--filter", `publish=${port.toString()}`, "--format", format]
   // Resolved on PATH for the reason given in docker().
   // eslint-disable-next-line sonarjs/no-os-command-from-path
   const result = spawnSync("docker", args, { encoding: "utf8" })
@@ -95,13 +104,18 @@ function freePort(): void {
     return
   }
   for (const line of result.stdout.split("\n")) {
-    const [id, image] = line.split(" ", 2)
+    const [id, image, owner] = line.split(" ", 3)
     if (!id) {
       continue
     }
-    console.log(
-      `Port ${port.toString()} (arch) is held by container ${id} (${image ?? "unknown image"}) – stopping it.`,
-    )
+    const holder = `container ${id} (${image ?? "unknown image"})`
+    if (owner !== repoRoot) {
+      console.error(
+        `Port ${port.toString()} (arch) is published by Docker for ${holder}, which is not this checkout's – nothing was stopped.`,
+      )
+      process.exit(1)
+    }
+    console.log(`Port ${port.toString()} (arch) is held by ${holder} – stopping it.`)
     docker(["stop", id], { quiet: true })
   }
 }
@@ -126,16 +140,21 @@ function layout(): void {
   const now = new Date()
   utimesSync(path.join(archDir, "workspace.dsl"), now, now)
 
-  freePort()
+  // Resolved here rather than as the script loads, so an export or a check still runs
+  // in a worktree that has no ports yet.
+  const { ports, serverHost } = checkout(repoRoot)
+  const port = ports.arch
+  freePort(port)
   console.log(
-    `Structurizr local is starting on http://localhost:${port.toString()} – press Ctrl+C to stop.`,
+    `Structurizr local is starting on http://${serverHost}:${port.toString()} – press Ctrl+C to stop.`,
   )
   console.log("Open the diagrams, arrange each view, and the layout is saved to workspace.json.")
   // A terminal is attached only when there is one, because Docker refuses `-it` on a
   // stdin or stdout that is not a TTY – what an IDE task runner, an agent, or a pipe
   // hands the script – and the server needs no terminal to run or to stop on Ctrl+C.
   const terminal = process.stdin.isTTY && process.stdout.isTTY ? ["-it"] : []
-  const status = docker([...dockerRun([...terminal, "-p", `${port.toString()}:8080`]), "local"])
+  const publish = ["-p", `${port.toString()}:8080`, "--label", `${checkoutLabel}=${repoRoot}`]
+  const status = docker([...dockerRun([...terminal, ...publish]), "local"])
   process.exit(status)
 }
 

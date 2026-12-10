@@ -6,7 +6,7 @@ It copies what the services' code does rather than inventing behavior – the sa
 
 ## What it stands in for
 
-In the local environment, Caddy serves everything on `http://localhost:8000`, sending the back-end paths to the mock and every other path to Vite ([The environments](../development/environments)).
+In the local environment, Caddy serves everything on the checkout's one origin, sending the back-end paths to the mock and every other path to Vite ([The environments](../development/environments)).
 
 | Under               | Stands in for                                                                      |
 | ------------------- | ---------------------------------------------------------------------------------- |
@@ -39,11 +39,11 @@ A persona holds no roles of their own. The mock mints them from the person's row
 ## Using it
 
 ```bash
-pnpm start:local   # the whole local environment, mock included, on http://localhost:8000
-pnpm start:mock    # the mock alone, on port 8003, when the mock is what you are changing
+pnpm start:local   # the whole local environment, mock included, at the address it prints
+pnpm start:mock    # the mock alone, on its own port, when the mock is what you are changing
 ```
 
-Sign-in works only through `http://localhost:8000`, the address the auth service's settings name, so the mock alone is for working on the mock rather than on the application. The mock ScoutID keeps a session of its own, as the real one does, so signing in again goes straight through without the picker – sign out to switch persona.
+Sign-in works only through the checkout's origin – `http://localhost:8000` in the main checkout, the worktree's name in a worktree – which is the address the mock's settings name, so the mock alone is for working on the mock rather than on the application. The mock ScoutID keeps a session of its own, as the real one does, so signing in again goes straight through without the picker – sign out to switch persona.
 
 ## Its own tests
 

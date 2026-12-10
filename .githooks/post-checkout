@@ -1,0 +1,22 @@
+#!/bin/sh
+# Sets a new worktree up the moment `git worktree add` creates it – its ports, its
+# route, and its links to the kept credentials – so nobody runs a step for it.
+#
+# Git marks the checkout that creates a worktree with the null object name as the
+# previous HEAD. A branch switch has a real one and does nothing here, and neither does
+# a clone, whose checkout is a main one and keeps the declared ports.
+#
+# It never fails the checkout: a worktree that got no ports says why, and is still a
+# worktree.
+
+case "$1" in
+  *[!0]*) exit 0 ;;
+esac
+
+# The new worktree is the working directory. Git is not asked, because it exports
+# GIT_DIR to a hook and would answer for the repository the command ran in.
+root=$(pwd -P)
+[ -f "$root/.git" ] || exit 0
+[ -f "$root/scripts/worktree/setup.sh" ] || exit 0
+
+sh "$root/scripts/worktree/setup.sh" "$root" || true

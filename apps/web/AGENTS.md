@@ -27,7 +27,7 @@ apps/web/
     └── app.css         the chrome layout, the view transitions, and the one import of the design system's stylesheet
 ```
 
-Every module and library is a `workspace:*` dependency, resolved to raw TypeScript. Vite's configuration is [`config/vite/vite.config.ts`](../../config/vite/vite.config.ts): it serves `assets/` as the public directory, builds into `apps/web/.build`, and holds the dev server to port 3000 with `strictPort`.
+Every module and library is a `workspace:*` dependency, resolved to raw TypeScript. Vite's configuration is [`config/vite/vite.config.ts`](../../config/vite/vite.config.ts): it serves `assets/` as the public directory, builds into `apps/web/.build`, and holds the dev server to the checkout's web port, 3000 in the main checkout, with `strictPort`.
 
 ## The composition root
 

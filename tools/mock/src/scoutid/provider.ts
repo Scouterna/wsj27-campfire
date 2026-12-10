@@ -1,14 +1,23 @@
 import { createHash, randomBytes } from "node:crypto"
 
 import type { Claims } from "../claims.ts"
-import { settings } from "../settings.ts"
+import { origin, settings } from "../settings.ts"
 import type { Persona } from "../types.ts"
 
 /**
- * Where the ScoutID stand-in answers – on the local stack's one origin, beside the auth service's
- * public URL.
+ * Builds the address the ScoutID stand-in answers at – on the checkout's one origin, beside the
+ * auth service's public URL, so a worktree's sign-in never leaves its own name.
+ * @param at The origin a browser reaches the mock at, without a trailing slash.
+ * @returns The address, with its trailing slash.
  */
-export const scoutIdUrl = "http://localhost:8000/__mock__/scoutid/"
+export function scoutIdUrlAt(at: string): string {
+  return `${at}/__mock__/scoutid/`
+}
+
+/**
+ * Where this mock's ScoutID stand-in answers.
+ */
+export const scoutIdUrl = scoutIdUrlAt(origin)
 
 /**
  * The stand-in's own session cookie, as Keycloak keeps one on its own paths.

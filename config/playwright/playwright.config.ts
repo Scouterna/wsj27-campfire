@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test"
 import { fileURLToPath } from "node:url"
 
+import { checkout } from "../../scripts/worktree/checkout.ts"
+
 // Playwright's configuration, kept in config/ with every other tool's (ADR 006). The
 // walk-throughs drive the real web application in a real browser, which is what makes
 // them the proof that a screen still works – the screens themselves have almost no unit
@@ -31,11 +33,28 @@ const modules = [
 ] as const
 
 /**
- * Where the local environment answers: Caddy on the one origin, with the mock behind
- * `/api` and the Vite dev server behind everything else. The walks drive sign-in, and
- * sign-in needs a back-end, because bare Vite answers HTML on every `/api` path.
+ * Where this checkout's local environment answers: Caddy on the checkout's one origin,
+ * with the mock behind `/api` and the Vite dev server behind everything else. The walks
+ * drive sign-in, and sign-in needs a back-end, because bare Vite answers HTML on every
+ * `/api` path. In the main checkout, and in continuous integration, the origin and the
+ * ports are the declared ones.
  */
-const origin = "http://localhost:8000"
+const { name, origin, ports, slot } = checkout(root)
+
+/**
+ * The checkout, as a start script hands it to the servers it starts: the mock is told
+ * its port and origin, Vite reads its slot, and the Caddyfile reads its ports and the
+ * handbook's upstream.
+ */
+const serverEnvironment = {
+  CAMPFIRE_CMS: process.env["CAMPFIRE_CMS"] ?? `localhost:${String(ports.mock)}`,
+  CAMPFIRE_NAME: name ?? "",
+  CAMPFIRE_ORIGIN: origin,
+  CAMPFIRE_PORT_FRONT_DOOR: String(ports["front-door"]),
+  CAMPFIRE_PORT_MOCK: String(ports.mock),
+  CAMPFIRE_PORT_WEB: String(ports.web),
+  CAMPFIRE_SLOT: String(slot),
+}
 
 export default defineConfig({
   // One project per module, each finding its specs beside the module they are about.
@@ -95,23 +114,26 @@ export default defineConfig({
     {
       command: "pnpm --filter @scouterna/wsj27-campfire-mock start",
       cwd: root,
-      url: "http://localhost:8003/__mock__/state",
+      env: serverEnvironment,
+      url: `http://localhost:${String(ports.mock)}/__mock__/state`,
       reuseExistingServer: true,
       timeout: 120_000,
     },
     {
       command: "pnpm --filter @scouterna/wsj27-campfire-web start",
       cwd: root,
-      url: "http://localhost:3000",
+      env: serverEnvironment,
+      url: `http://localhost:${String(ports.web)}`,
       reuseExistingServer: true,
       timeout: 120_000,
     },
     {
       command: "caddy run --config config/environments/local/Caddyfile --adapter caddyfile",
       cwd: root,
+      env: serverEnvironment,
       // Through the front door and past the proxy, so this answers 2xx only once Caddy
       // and the mock are both up, and a half-started environment never counts as ready.
-      url: "http://localhost:8000/__mock__/state",
+      url: `http://localhost:${String(ports["front-door"])}/__mock__/state`,
       reuseExistingServer: true,
       timeout: 120_000,
     },

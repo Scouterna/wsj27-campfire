@@ -124,6 +124,7 @@ const developmentPages = chapterPages("development", [
   "setup",
   "layout",
   "environments",
+  "worktrees",
   "scripts",
   "checks",
   "continuous-integration",
@@ -329,11 +330,11 @@ const config = withMermaid(
       // source root, as outDir and cacheDir above are.
       publicDir: "../config/vitepress/assets",
 
-      // Pinned, and failing rather than drifting, because VitePress otherwise
-      // starts at 5173 and hunts for the next free port, so the guidebook's
-      // address would move whenever something else held it.
+      // Failing rather than drifting, because VitePress otherwise hunts for the
+      // next free port, so the guidebook's address would move whenever something
+      // else held it. The port itself is the checkout's own, handed in by `pnpm
+      // start:guidebook` as --port, so a build reads none.
       server: {
-        port: 3001,
         strictPort: true,
       },
 

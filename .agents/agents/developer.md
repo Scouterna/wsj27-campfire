@@ -69,7 +69,7 @@ On a failure, fix the cause and re-run. Never build on top of a red check.
 Start what you need to verify – a dev server, Storybook – never in the foreground, because it does not exit. Start it in the background, wait until it answers, read the URL from its output, verify, and stop it before you hand back.
 
 - Ask for a running one first, and use the ports in Working in the repository in `AGENTS.md`.
-- `pnpm test:web:ui` starts its own dev server, or reuses one on 3000, so run it in the foreground like any test and leave the human's server alone.
+- `pnpm test:web:ui` starts its own servers, or reuses the ones this checkout already runs, so run it in the foreground like any test and leave the human's server alone.
 - A server that printed a compile error is not running. Read the output.
 - Run the single-shot test command, never the watcher – you want an exit code.
 

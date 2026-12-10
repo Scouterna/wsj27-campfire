@@ -23,20 +23,31 @@ environment=$(sh "$here/environment.sh" "${1:-local}")
 # machine's LAN address as the origin – read now rather than committed, because DHCP
 # moves it. It is opt-in, because on a LAN address the app loads but sign-in cannot
 # complete, since ScoutID sends the flow back only to localhost.
+#
+# CAMPFIRE_ORIGIN_OVERRIDE is the other override, which the start script sets in a
+# worktree so the shell loads the checkout it was started from. A build with neither
+# keeps the configuration's own origin.
 destination='generic/platform=iOS Simulator'
 origin=""
 if [ "$environment" = "Local" ] && [ -n "${CAMPFIRE_DEVICE:-}" ]; then
   address=$(ipconfig getifaddr en0 2>/dev/null || true)
   if [ -n "$address" ]; then
-    # Port 8000, because it is the one origin every environment serves and Caddy answers
-    # there on every interface, while the bare Vite server carries none of the back-end
-    # paths.
+    # The checkout's own front door, because it answers on every interface and for any
+    # host name, while the bare Vite server carries none of the back-end paths and the
+    # shared front door refuses every client that is not this machine.
+    repository=$(cd "$here/../.." && pwd -P)
+    # shellcheck source=scripts/worktree/checkout.sh
+    . "$repository/scripts/worktree/checkout.sh"
+    checkout_load
     destination='generic/platform=iOS'
-    origin="CAMPFIRE_WEB_ORIGIN=http://${address}:8000"
-    echo "Web origin: http://${address}:8000 – sign-in will not complete on a device."
+    origin="CAMPFIRE_WEB_ORIGIN=http://${address}:${CAMPFIRE_PORT_FRONT_DOOR}"
+    echo "Web origin: http://${address}:${CAMPFIRE_PORT_FRONT_DOOR} – sign-in will not complete on a device."
   else
     echo "Web origin: the xcconfig's localhost – no address on en0." >&2
   fi
+elif [ "$environment" = "Local" ] && [ -n "${CAMPFIRE_ORIGIN_OVERRIDE:-}" ]; then
+  origin="CAMPFIRE_WEB_ORIGIN=${CAMPFIRE_ORIGIN_OVERRIDE}"
+  echo "Web origin: ${CAMPFIRE_ORIGIN_OVERRIDE}"
 fi
 
 # The build version is the release this checkout follows and how many commits since, as

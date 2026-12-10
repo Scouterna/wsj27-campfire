@@ -21,7 +21,7 @@ An element is written in block form – `description`, `technology`, and `tags` 
 The model, its layout, and its images are committed together, so they never drift apart.
 
 1. **Edit** the DSL under `model/`, `views/`, or `styles/`.
-2. **Arrange.** `pnpm start:arch` serves Structurizr on port 3003. Opening a view compiles the DSL into `workspace.json`, keeping the layout already there. The server re-parses only when `workspace.dsl` itself is newer, so after editing an included file, touch `workspace.dsl` and reload. No view uses `autolayout` – drag every view you changed; a new element starts unplaced.
+2. **Arrange.** `pnpm start:arch` serves Structurizr on port 3003 in the main checkout, and prints its address in a worktree. Opening a view compiles the DSL into `workspace.json`, keeping the layout already there. The server re-parses only when `workspace.dsl` itself is newer, so after editing an included file, touch `workspace.dsl` and reload. No view uses `autolayout` – drag every view you changed; a new element starts unplaced.
 3. **Export.** `pnpm build:arch` renders every view to an SVG from `workspace.json`. An unchanged workspace exports byte-identical images.
 4. **Check.** `pnpm check:arch` validates and inspects the workspace. Silence means clean.
 

@@ -58,13 +58,17 @@ android {
       // `pnpm start:android` does.
       isDefault = true
       dimension = "stage"
-      // The web application on this machine, at the one origin every stack serves,
-      // which scripts/android/start.sh maps from the device with `adb reverse`.
+      // The web application on this machine, at the main checkout's origin, which
+      // scripts/android/start.sh maps from the device with `adb reverse`. In a worktree
+      // that script names the worktree's own origin instead, and a build made any other
+      // way keeps this one.
       //
       // localhost rather than the emulator's 10.0.2.2 alias, because a session's cookies
       // do not cross between spellings of one machine and ScoutID returns only to this
       // host name.
-      buildConfigField("String", "CAMPFIRE_WEB_ORIGIN", "\"http://localhost:8000\"")
+      val webOrigin =
+        providers.gradleProperty("campfire.webOrigin").getOrElse("http://localhost:8000")
+      buildConfigField("String", "CAMPFIRE_WEB_ORIGIN", "\"$webOrigin\"")
       buildConfigField("String", "CAMPFIRE_ENVIRONMENT", "\"local\"")
     }
 

@@ -41,6 +41,7 @@ Before handing work back, run the four shared checks and `pnpm test`. Work that 
 
 `pnpm install` points git at `.githooks`, so the hooks need no setup of their own. A failing hook is fixed, never skipped with `--no-verify`, and continuous integration checks the same things again as the backstop ([ADR 008](/decisions/008-check-commits-with-git-hooks)).
 
+- **`post-checkout`** checks nothing. It sets a new [worktree](./worktrees) up as git creates it, and never fails the checkout.
 - **`commit-msg`** holds the subject to the [commit rules](./conventions) through commitlint, because the commit type decides the next version and a malformed subject is a broken input to the release.
 - **`pre-push`** runs the shared checks and `pnpm test`, then the Kotlin checks and tests when a JDK and an Android SDK are both present, the Swift checks when SwiftFormat and SwiftLint are, and the Swift tests when Xcode is.
 

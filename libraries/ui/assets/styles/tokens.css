@@ -74,7 +74,6 @@
     --color-tone-empty: color-mix(in srgb, var(--color-ink) 14%, var(--color-paper));
     --color-tone-info-ink: #456a72;
     --color-tone-info-mark: #5e8a93;
-    --color-tone-info-wash: #dce7e9;
     --color-tone-positive-ink: #2e4b36;
     --color-tone-positive-wash: #dce8de;
 

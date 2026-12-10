@@ -38,7 +38,7 @@ The schemes set `CAMPFIRE_WEB_ORIGIN` and `CAMPFIRE_ENVIRONMENT`, in `Local.xcco
 
 - One bundle identifier across all of them, so they replace each other on a device – the accepted cost of one identity.
 - `//` starts a comment in an xcconfig, so a URL's `//` is written `/$()/`.
-- The local origin is spelled `localhost` – not `127.0.0.1` or a LAN address – because cookies do not cross between spellings of one machine, and ScoutID returns only to the registered host name.
+- The local origin is spelled `localhost`, or a worktree's name under it – not `127.0.0.1` or a LAN address – because cookies do not cross between spellings of one machine, and ScoutID returns only to the registered host name.
 - Staging loads `https://campfire.staging.wsj27.scouterna.net`, which answers only during an acceptance round.
 - Every build but prod's is to draw the environment marker natively, as a line across the top with a tab naming the environment, in the web marker's tone colors ([ADR 044](../../docs/decisions/044-show-the-environment-from-the-host-name.md)). The stub names its environment in text instead.
 - The version is the shell's own, from the commits that touch `apps/apple/` ([ADR 034](../../docs/decisions/034-version-each-artifact-from-its-own-commits.md)). `scripts/apple/build.sh`, behind `build:apple:*` and `start:apple`, passes the build version – `2026.22.0`, or `2026.22.0+3` between releases – as `CAMPFIRE_BUILD_VERSION`, its release alone as `CAMPFIRE_VERSION_NUMBER` because the bundle's version must be numeric, and the commit as `CAMPFIRE_COMMIT`; `CAMPFIRE_BUILD_NUMBER` in its environment becomes the build number. Without them `Shared.xcconfig` makes the build `0.0.0` build `1` from an `unknown` commit, because the build never reads git.
@@ -71,7 +71,7 @@ Differences chosen on each platform's own terms:
 - Strings live in `assets/Localizable.xcstrings`, and a view names a key, never a literal. The source language is Swedish.
 - Unit tests are Swift Testing – a `@Suite` per type and a `@Test` named as a sentence in backticks. The unit target is hosted by the app, so `Config` reads the shell's own `Info.plist`.
 - UI tests are XCUITest and stay incurious about which words are on screen – those belong to the web application.
-- `pnpm start:apple` needs something answering on `http://localhost:8000` – start a stack first. Both test scripts run the Local scheme, and `pnpm test:apple` compiles the UI tests too, which keeps them from rotting.
-- `CAMPFIRE_DEVICE=1 sh scripts/apple/build.sh local` builds for a real iPhone against this machine's LAN address. Sign-in cannot complete there, because ScoutID returns only to `localhost`.
+- `pnpm start:apple` needs something answering at its checkout's address – start a stack there first. In a worktree it builds the shell with the worktree's origin, and any other local build loads `http://localhost:8000`. Both test scripts run the Local scheme, and `pnpm test:apple` compiles the UI tests too, which keeps them from rotting.
+- `CAMPFIRE_DEVICE=1 sh scripts/apple/build.sh local` builds for a real iPhone against this machine's LAN address, on the checkout's front-door port. Sign-in cannot complete there, because ScoutID returns only to `localhost`.
 - Continuous integration runs no Apple workflow, on purpose, so no macOS runner is spent. The `pre-push` hook is the gate, and only where the toolchain is installed – run the checks yourself.
 - Read the [architecture chapter](../../docs/guidebook/architecture/index.md) before a change that moves a boundary.

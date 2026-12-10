@@ -2,15 +2,26 @@
 # served by Vite so a change on the host reaches the browser. This is where the real
 # sign-in flow is exercised – the one thing the mock cannot do.
 #
-# The front doors all serve http://localhost:8000, so the web application and
-# the shells cannot tell which of them is running.
+# A checkout's front doors all serve its one origin, so the web application and the
+# shells never know which environment is running.
 #
 # One Caddy config per way Campfire is served, one folder per environment:
 #   local/Caddyfile       `pnpm start:local`, the mock back-end
 #   dev/Caddyfile         this one – `pnpm start:dev`, the real back-end in containers
 #   prod/Caddyfile        `pnpm start:prod`, the built image against the real back-end
 #   prod/image.Caddyfile  inside the image, wherever it is deployed
-:8000 {
+# Inside the container the ingress listens on the main checkout's front-door port in
+# every checkout, because the project API reaches the auth service's public URL there.
+# The compose file publishes it on the checkout's own.
+:{$CAMPFIRE_HANDOFF_PORT} {
+	# The auth service sends a browser back over plain http only to localhost, so a
+	# return address at this worktree's name is rewritten to the same place under the
+	# main checkout's origin. ScoutID returns there, where the hand-off turns it back
+	# into the name, and the auth service's own returns are turned back below. A main
+	# checkout is handed a name no folder can have, so nothing here matches in it.
+	@return path /api/auth/login /api/auth/logout
+	uri @return query redirect_uri ^http://{$CAMPFIRE_NAME}\.localhost(:[0-9]+)?(/.*|\?.*|#.*)?$ http://localhost:{$CAMPFIRE_HANDOFF_PORT}/api/__worktree__/{$CAMPFIRE_NAME}$2
+
 	# The web waits for the back-end. A session signed in before the auth service has its
 	# roles carries none, and reads as a participant's until its token is next refreshed,
 	# so until the auth service's health check says its roles are loaded the page answers
@@ -22,14 +33,62 @@
 		respond `<!doctype html><meta http-equiv="refresh" content="3"><title>Campfire is starting</title><p>Campfire is starting – the back-end services are not ready yet. This page reloads itself.</p>` 503
 	}
 
+	# A worktree's auth service is public under its own hand-off prefix, where ScoutID
+	# can return to it. The project API fetches the signing keys at that public URL from
+	# inside this container, so the prefix is served here rather than redirected.
+	@own path /api/__worktree__/{$CAMPFIRE_NAME}/api/auth /api/__worktree__/{$CAMPFIRE_NAME}/api/auth/*
+	handle @own {
+		uri strip_prefix /api/__worktree__/{$CAMPFIRE_NAME}/api/auth
+		reverse_proxy auth:8000 {
+			# Where the auth service sends a worktree's browser back to the hand-off address
+			# it was given, the browser goes to the worktree's name directly. A sign-in that
+			# never leaves this machine, and a sign-out, then need nothing on the main
+			# checkout's port. Nothing matches in the main checkout, whose return addresses
+			# carry no prefix.
+			header_down Location ^http://localhost:{$CAMPFIRE_HANDOFF_PORT}/api/__worktree__/{$CAMPFIRE_NAME}(/.*|\?.*|#.*)?$ http://{$CAMPFIRE_NAME}.localhost$1
+		}
+	}
+
+	# The hand-off: a ScoutID sign-in returns only under the main checkout's origin, so a
+	# worktree's sign-in comes back as /api/__worktree__/<name>/… and is redirected here
+	# to http://<name>.localhost/…. The name is one DNS label and the target is always
+	# under .localhost, which resolves to this machine, so no request can send a browser
+	# anywhere else. Under /api/, because a service worker left on this origin passes
+	# that to the network. The same rule is in every environment's Caddyfile and in the
+	# shared front door, scripts/front-door/front-door.sh, since whichever of them holds
+	# the main checkout's port answers it.
+	@handoff {
+		path_regexp handoff ^/api/__worktree__/([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(/.*)?$
+		not path /api/__worktree__/{$CAMPFIRE_NAME}/api/auth /api/__worktree__/{$CAMPFIRE_NAME}/api/auth/*
+	}
+	handle @handoff {
+		map {query} {handoff_query} {
+			"" ""
+			default "?{query}"
+		}
+		map {re.handoff.3} {handoff_path} {
+			"" "/"
+			default "{re.handoff.3}"
+		}
+		redir http://{re.handoff.1}.localhost{handoff_path}{handoff_query} 302
+	}
+
 	# The prefix is stripped before proxying, because the real service serves its endpoints
 	# at its root, and the deployed ingress strips it too. The matcher names the bare prefix
 	# beside the subtree, because the ingress answers both – so `/api/auth` reaches the
 	# service's health check rather than falling through to the web application.
 	@auth path /api/auth /api/auth/*
 	handle @auth {
+		# The auth service takes a write only from an origin it may send a browser back
+		# to, which over plain http is localhost alone. A request from this worktree's
+		# own page therefore reaches it under the main checkout's origin, and one from
+		# any other origin is passed on as it came and refused.
+		@own_origin header Origin http://{$CAMPFIRE_NAME}.localhost
+		request_header @own_origin Origin http://localhost:{$CAMPFIRE_HANDOFF_PORT}
 		uri strip_prefix /api/auth
-		reverse_proxy auth:8000
+		reverse_proxy auth:8000 {
+			header_down Location ^http://localhost:{$CAMPFIRE_HANDOFF_PORT}/api/__worktree__/{$CAMPFIRE_NAME}(/.*|\?.*|#.*)?$ http://{$CAMPFIRE_NAME}.localhost$1
+		}
 	}
 
 	# The same for the project API, which serves its endpoints at its root too.
@@ -53,7 +112,7 @@
 	}
 
 	handle {
-		reverse_proxy web:3000 {
+		reverse_proxy web:{$CAMPFIRE_CONTAINER_WEB_PORT} {
 			health_upstream auth:8000
 			health_uri /
 			health_body `"stale":false`

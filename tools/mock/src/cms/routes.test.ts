@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest"
 
+import handbook from "../../seed/handbook.json" with { type: "json" }
 import { createApp } from "../app.ts"
 import { generateSigningKey } from "../keys.ts"
 import { origin } from "../testing/browser.ts"
+import { cmsRoutes } from "./routes.ts"
+
+// A worktree answers over plain http at a name under .localhost, which the rule takes
+// for an address that should be https.
+/* eslint-disable unicorn/prefer-https */
 
 const key = generateSigningKey()
 
@@ -39,5 +45,28 @@ describe("the CMS", () => {
     const bytes = await image.arrayBuffer()
     expect(bytes.byteLength).toBeGreaterThan(0)
     expect(missing.status).toBe(404)
+  })
+
+  it("answers the seed's own addresses where the mock runs at the seed's origin", async () => {
+    const seededAt = Date.parse("2026-09-25T12:00:00.000Z")
+    const response = await cmsRoutes(() => seededAt).request("/api/info-page")
+
+    expect(await response.text()).toBe(JSON.stringify(handbook))
+  })
+
+  it("answers every uploaded file's address on a worktree's own origin", async () => {
+    const worktree = "http://campfire-44-poll.localhost"
+    const response = await cmsRoutes(Date.now, worktree).request("/api/info-page")
+
+    const body = await response.text()
+    expect(body).toContain(`"url":"${worktree}/services/cms/api/media/file/image4-756x373.webp"`)
+    expect(body).toContain(`"url":"${worktree}/services/cms/api/media/file/image4.png"`)
+    expect(body).not.toContain("http://localhost:8000")
+    // A link out of the handbook is not the CMS's own, so it stays where it points.
+    expect(body).toContain('"url":"https://www.jamboree2027.org/"')
+    expect(body).toContain('"url":"mailto:wsj.units@scouterna.se"')
+    expect(body.length - JSON.stringify(handbook).length).toBe(
+      2 * (worktree.length - "http://localhost:8000".length),
+    )
   })
 })

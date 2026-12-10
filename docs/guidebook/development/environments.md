@@ -1,6 +1,8 @@
 # The environments
 
-Campfire runs in three environments on a developer's machine – local, dev, and prod – and they differ in one thing: what sits behind the back-end paths. All three serve the same origin, `http://localhost:8000`, with Caddy as the front door, so nothing the web application or the shells fetch changes with which one is running ([ADR 012](/decisions/012-run-campfire-in-three-environments-on-one-origin)). Neither does sign-in, whose cookies live on the app's own origin and whose round trip only completes on the host name ScoutID sends the browser back to ([ADR 019](/decisions/019-authenticate-on-the-app-origin-through-scoutid)). One origin everywhere keeps that from being three separate problems.
+Campfire runs in three environments on a developer's machine – local, dev, and prod – and they differ in one thing: what sits behind the back-end paths. All three serve one origin, with Caddy as the front door, so the web application and the shells never know which one is running ([ADR 012](/decisions/012-run-campfire-in-three-environments-on-one-origin)). Neither does sign-in, whose cookies live on the app's own origin ([ADR 019](/decisions/019-authenticate-on-the-app-origin-through-scoutid)).
+
+The origin is the checkout's own. The main checkout answers at `http://localhost:8000`, and a worktree at its folder's name, such as `http://campfire-44-poll.localhost`, on ports of its own, so several checkouts run side by side ([ADR 045](/decisions/045-serve-each-checkout-on-an-origin-of-its-own), [Worktrees](./worktrees)). The numbers on this page are the main checkout's.
 
 | Environment | Start with         | The web application  | `/api/auth` and `/api/project`   | Sign-in                         |
 | ----------- | ------------------ | -------------------- | -------------------------------- | ------------------------------- |
@@ -8,7 +10,7 @@ Campfire runs in three environments on a developer's machine – local, dev, and
 | dev         | `pnpm start:dev`   | Vite, in a container | The real back-end, in containers | Real ScoutID, or a faked member |
 | prod        | `pnpm start:prod`  | The built image      | The real back-end, in containers | Real ScoutID                    |
 
-The environment is a property of the running stack, not of the build. The web application reads its host name only to mark where it runs, so on this machine every stack is marked local ([ADR 044](/decisions/044-show-the-environment-from-the-host-name)). A start script frees port 8000 first, naming what held it, and reports the stack ready only once it answers through the front door.
+The environment is a property of the running stack, not of the build. The web application reads its host name only to mark where it runs, so on this machine every stack is marked local ([ADR 044](/decisions/044-show-the-environment-from-the-host-name)). A start script frees its checkout's ports first, naming what held them, and reports the stack ready only once it answers at the address it prints.
 
 ## The front door
 
@@ -23,7 +25,9 @@ Each environment's front door routes the same paths to different places. Every b
 
 Dev and prod strip the prefix before a request reaches a service, because the real services serve their endpoints at their own root, as they do behind the deployed ingress. The mock serves every service at its full path, so local passes them through unchanged.
 
-Everything about running Campfire lives in `config/environments/`, one folder per environment – a `Caddyfile` in each, and a `compose.yaml` besides for dev and prod. The folders duplicate rather than share, so each environment reads top to bottom on its own.
+Everything about running Campfire lives in `config/environments/`, one folder per environment – a `Caddyfile` in each, and a `compose.yaml` besides for dev and prod. The folders duplicate rather than share, so each environment reads top to bottom on its own. The files name none of the checkout's ports. Each reads them from the start script, which takes them from the one declaration in `config/ports/ports.txt`.
+
+Every front door also carries the rule that hands a ScoutID sign-in on to the worktree that started it ([Worktrees](./worktrees#signing-in)).
 
 ## Local
 
@@ -37,7 +41,7 @@ The mock serves a short seeded handbook. `CAMPFIRE_CMS=https://campfire.wsj27.se
 
 Dev exists for the one thing the mock cannot do: the real sign-in flow. The back-end services are built from their `dev` branches – the ones the deployed dev site runs – on every start, beside a container running the same Vite dev server over the repository, so hot reload still works through the front door. The first start is slow while that container installs the workspace. A Postgres container beside them holds the cases, because the cases service is there only when a database is named, and they survive a restart of the stack.
 
-Credentials never enter the repository. The Keycloak client and the Scoutnet keys go in a gitignored `.env` beside the compose file, which you write and nothing overwrites, and the first run on a machine without one prints what to write. The values are the ones the deployed services run with, so dev reads the real Scoutnet project. A write never reaches it, because the participants service keeps what is written – a patrol, for one – in an overlay of its own unless it is told to write through, and only prod tells it.
+Credentials never enter the repository. The Keycloak client and the Scoutnet keys are kept once on the machine, in `~/.config/wsj27-campfire/credentials/dev.env`, and linked into every checkout as the gitignored `.env` beside the compose file. A checkout may hold an `.env` of its own instead. You write either and nothing overwrites it, and the first run on a machine without one prints what to write. The values are the ones the deployed services run with, so dev reads the real Scoutnet project. A write never reaches it, because the participants service keeps what is written – a patrol, for one – in an overlay of its own unless it is told to write through, and only prod tells it.
 
 Dev can skip ScoutID. `pnpm start:dev --user-id <memberNo>` signs every sign-in straight in as that member, with the roles still taken from the list of participants, so the session behaves as that person's would – only the identity screens are skipped. Adding `--roles` grants the named roles to a member the list of participants does not know, which is how to test a role nobody at hand holds. The faked member lasts only for the run that asked for it.
 
@@ -45,7 +49,7 @@ On a cold start, a session made before the auth service has loaded the roles fro
 
 ## Prod
 
-Prod is dev with the web served by the image `pnpm build:image` produced, so the production build, the image's own Caddy, and its single-page fallback all run before a deploy ([ADR 026](/decisions/026-publish-the-web-application-as-a-container-image)). `start:prod` never builds the image, because a stale image would run and mislead – a missing one is an error telling you to build it. It refuses `--user-id`, because prod is there to prove the real flow.
+Prod is dev with the web served by the image `pnpm build:image` produced in the same checkout, so the production build, the image's own Caddy, and its single-page fallback all run before a deploy ([ADR 026](/decisions/026-publish-the-web-application-as-a-container-image)). `start:prod` never builds the image, because a stale image would run and mislead – a missing one is an error telling you to build it. It refuses `--user-id`, because prod is there to prove the real flow.
 
 The CMS runs in neither. Dev and prod read the handbook from the deployed dev environment's CMS, which publishes it openly, so both need the internet for the handbook and show the content that is on dev. Its editor cannot be reached from either, because the CMS signs its editors in through the deployed auth service.
 
@@ -53,7 +57,9 @@ The image is `linux/amd64`, the cluster's platform, so an Apple-silicon machine 
 
 ## Running a shell against it
 
-`pnpm start:android` and `pnpm start:apple` boot an emulator or a simulator, build the shell, and launch it against `http://localhost:8000`. They take no environment – whichever stack is running is the environment – and refuse to start when nothing answers there. The Android emulator reaches the host's port 8000 through `adb reverse`, so `localhost` means the same machine on both sides and sign-in keeps its one host name.
+`pnpm start:android` and `pnpm start:apple` boot an emulator or a simulator, build the shell, and launch it against the checkout they run in. They take no environment – whichever stack the checkout runs is the environment – and refuse to start when nothing answers at its address, which they name. The Android emulator reaches the checkout's front door on the host through `adb reverse`, so `localhost` means the same machine on both sides and sign-in keeps its one host name.
+
+In the main checkout the shell loads `http://localhost:8000`, the origin its local build carries, and so does a local build made from Xcode or Android Studio. In a worktree the start script builds the shell with the worktree's origin instead – its name on Apple, and its name with its front door's port on Android, because the emulator cannot forward port 80.
 
 The shells' dev, staging, and prod builds – `pnpm build:android:dev` and its siblings – bake in a deployed site's origin instead, and the name of its environment for the marker, for a build meant to leave the machine.
 

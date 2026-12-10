@@ -38,6 +38,7 @@ A module is a capability – its screens, widgets, and queries – and a library
 - **ESLint's flat config is the root `eslint.config.ts`**, because it expresses per-path rules for the whole tree directly.
 - **`.editorconfig` is at the root**, because editors find it by walking up from the file being edited, and ktlint reads its Kotlin rules from the same walk.
 - **`config/environments/`** holds the three [environments](./environments) rather than a tool – their Caddy and Compose files, and the `Dockerfile` that builds the deployable image.
+- **`config/ports/`** holds the one declaration of every server's port, which the scripts and the tools' configuration read ([Worktrees](./worktrees)).
 
 Where a tool insists on a file of its own elsewhere, that file is a one-line re-export of the real one in `config/` – `docs/.vitepress/config.ts` is the example – and is a pointer rather than a place to edit.
 
