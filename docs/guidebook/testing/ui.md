@@ -15,7 +15,7 @@ pnpm test:web:ui --project=participants     # one module
 
 How the suite runs, and why:
 
-- **Against the local environment**, on `http://localhost:8000`, so the mock answers the back-end paths and the whole sign-in round trip is walkable, persona picker included. Playwright starts the environment when nothing answers there, and reuses one a developer already has running.
+- **Against the local environment of the checkout they run in**, at its own address, so the mock answers the back-end paths and the whole sign-in round trip is walkable, persona picker included. Playwright starts the environment when nothing answers on the checkout's ports, and reuses one a developer already has running there. A port held by another checkout's server or by a container ends the run before a browser opens, so a walk never passes against another branch's code, and two checkouts walk at the same time ([Worktrees](../development/worktrees)). In continuous integration there is one checkout, at `http://localhost:8000`.
 - **Chromium alone**, because the question is whether the screens are composed right, not whether three engines agree, and a browser matrix would triple the minutes to say the same thing.
 - **Every test in its own browser context**, so the specs share no state and the whole suite runs in parallel.
 - **One mock behind every walk**, so no walk's write may change what another walk reads. A patrol is answered by the walk that saves it and never reaches the mock, and a case is written under a title no other walk uses.

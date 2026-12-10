@@ -118,6 +118,16 @@ export default defineConfig({
           include: ["*.test.ts"],
         },
       },
+      {
+        test: {
+          name: "worktree",
+          root: "scripts/worktree",
+          environment: "node",
+          include: ["*.test.ts"],
+          // The setup's test runs git and the scripts as subprocesses, a dozen to a case.
+          testTimeout: 30_000,
+        },
+      },
     ],
 
     coverage: {
@@ -134,6 +144,8 @@ export default defineConfig({
         "libraries/host/src/**",
         "libraries/utils/src/**",
         "scripts/release/**",
+        // Its shell scripts sit beside it, and coverage reads only what it can parse.
+        "scripts/worktree/*.ts",
         "tools/mock/src/**",
       ],
       exclude: [

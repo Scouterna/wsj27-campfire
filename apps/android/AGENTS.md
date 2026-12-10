@@ -70,7 +70,7 @@ Differences chosen on each platform's own terms:
 - Strings live in `assets/values/strings.xml`, read with `stringResource`, with Swedish as the default resource set rather than a translation.
 - Unit tests are JUnit 5 – a `@DisplayName` on the class and a `@Test` per case named as a sentence in backticks. The instrumented tests stay on JUnit 4, which Compose's testing library needs.
 - Run Gradle through the root scripts or `apps/android/gradlew -p apps/android`, never a system Gradle.
-- `pnpm start:android` needs something answering on `http://localhost:8000` – start a stack first. `pnpm test:android` compiles the instrumented suite without running it, so it cannot rot; `pnpm test:android:ui` runs it on an emulator.
+- `pnpm start:android` needs something answering on its checkout's front door – start a stack there first. In a worktree it builds the shell with the worktree's origin, passed as the Gradle property `campfire.webOrigin`, and any other local build loads `http://localhost:8000`. `pnpm test:android` compiles the instrumented suite without running it, so it cannot rot; `pnpm test:android:ui` runs it on an emulator.
 - Continuous integration runs `check_android.yml` and `build_android.yml` on a pull request that touches the shell.
 - Read the [architecture chapter](../../docs/guidebook/architecture/index.md) before a change that moves a boundary.
 

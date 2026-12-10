@@ -1,0 +1,14 @@
+# Every server's port, declared once. The numbers are the main checkout's. A worktree
+# holds a slot, and runs each server on its number plus the slot times the step.
+#
+# A line is a name and a number. `step` and `slots` are not servers: they say how far
+# apart two slots sit, and how many slots a machine has.
+step 10
+slots 19
+
+web 3000
+guidebook 3001
+storybook 3002
+arch 3003
+front-door 8000
+mock 8003

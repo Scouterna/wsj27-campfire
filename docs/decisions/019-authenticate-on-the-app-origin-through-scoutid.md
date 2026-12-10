@@ -1,11 +1,15 @@
 # 019. Authenticate on the app origin through ScoutID
 
 ::: info Status
-<p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-09-15" /></p>
+<p><Badge type="warning" text="Superseded by ADR 045" /> <Badge type="info" text="2026-09-15" /></p>
 :::
 
 ::: warning A later record moved part of this
 [ADR 033](033-recover-an-ended-session-at-the-query-client-and-the-gate.md) amends two things below: the sign-in screen also appears in place when a session ends mid-use, and what is in flight then is canceled by clearing the cache; and after boot, only a refusal reads as signed out – a service that cannot be reached ends nothing. Everything else here stands.
+:::
+
+::: warning A later record replaced part of this
+[ADR 045](045-serve-each-checkout-on-an-origin-of-its-own.md) replaces the one host name the session is bound to with a host name per checkout, and passes a worktree's ScoutID round trip through `http://localhost:8000` to it. Authentication under `/api/auth` on the application's own origin, and the session in httpOnly cookies, stand.
 :::
 
 ## Context

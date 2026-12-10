@@ -42,7 +42,7 @@ The bridge carries a theme's name and never a color ([ADR 018](/decisions/018-br
 
 ## Storybook
 
-Storybook is the catalog ([ADR 023](/decisions/023-catalog-the-ui-in-storybook)). `pnpm start:storybook` serves it on port 3002, and one instance indexes the stories from `libraries/ui` and every module, so it shows a single component and a whole screen side by side. The sidebar reads Introduction, Foundations, Components, and then each module's components, widgets, and screens. The Introduction states the rules the design system is written under.
+Storybook is the catalog ([ADR 023](/decisions/023-catalog-the-ui-in-storybook)). `pnpm start:storybook` serves it on port 3002 in the main checkout, and one instance indexes the stories from `libraries/ui` and every module, so it shows a single component and a whole screen side by side. The sidebar reads Introduction, Foundations, Components, and then each module's components, widgets, and screens. The Introduction states the rules the design system is written under.
 
 - **Every story renders in a theme.** A toolbar picks the unit color, so each component can be checked in all of them. The theme goes on a wrapper rather than the document, so a story that themes itself still wins locally.
 - **Nothing in a story touches a network.** A story that needs data stubs it.

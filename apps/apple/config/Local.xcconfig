@@ -1,6 +1,8 @@
 #include "config/Shared.xcconfig"
 
-// The web application on this machine, at the one origin every stack serves.
+// The web application on this machine, at the main checkout's origin. In a worktree
+// scripts/apple/start.sh names the worktree's own origin instead, and a build made any
+// other way keeps this one.
 //
 // `localhost` rather than the loopback address, because a session's cookies do not cross
 // between spellings of one machine and ScoutID returns only to this host name.

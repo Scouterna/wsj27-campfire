@@ -48,22 +48,23 @@ Two things about dependencies that will otherwise surprise you:
 
 This file holds the rules that apply everywhere. Everything else is written down somewhere specific, and the fastest way to be wrong here is to guess at something the guidebook already answers.
 
-| Question                                | Where it is answered                                                                                                                           |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| What Campfire is and who it is for      | [`README.md`](README.md), then the [guidebook's Introduction](docs/guidebook/index.md)                                                         |
-| Who uses it, and what it depends on     | [Context](docs/guidebook/context/index.md)                                                                                                     |
-| What it has to do, and hold to          | [Requirements](docs/guidebook/requirements/index.md)                                                                                           |
-| How the code is shaped                  | [Architecture](docs/guidebook/architecture/index.md), and [Layers](docs/guidebook/architecture/layers/index.md) for where a piece of code goes |
-| How the web and the shells talk         | [The bridge](docs/guidebook/architecture/layers/bridge.md)                                                                                     |
-| How it looks and behaves                | [Design](docs/guidebook/design/index.md), and Storybook on port 3002                                                                           |
-| How the system is drawn                 | [`docs/architecture/`](docs/architecture/AGENTS.md) – one C4 model, every diagram rendered from it                                             |
-| How to set up, run, and check           | [Development](docs/guidebook/development/index.md), and [Working in the repository](#working-in-the-repository) below                          |
-| What runs behind the one origin         | [Environments](docs/guidebook/development/environments.md), and [The mock back-end](docs/guidebook/testing/mock.md) for local                  |
-| What is tested, and how                 | [Testing](docs/guidebook/testing/index.md)                                                                                                     |
-| How it is versioned, released, and run  | [Maintenance](docs/guidebook/maintenance/index.md), and [Versioning](#versioning) below                                                        |
-| How work moves from an idea to a commit | [Process](docs/guidebook/process/index.md), and [Agents](#agents) below                                                                        |
-| Why something is the way it is          | [The decision log](docs/decisions/index.md)                                                                                                    |
-| What a word means                       | [Glossary](docs/guidebook/glossary/index.md)                                                                                                   |
+| Question                                 | Where it is answered                                                                                                                           |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| What Campfire is and who it is for       | [`README.md`](README.md), then the [guidebook's Introduction](docs/guidebook/index.md)                                                         |
+| Who uses it, and what it depends on      | [Context](docs/guidebook/context/index.md)                                                                                                     |
+| What it has to do, and hold to           | [Requirements](docs/guidebook/requirements/index.md)                                                                                           |
+| How the code is shaped                   | [Architecture](docs/guidebook/architecture/index.md), and [Layers](docs/guidebook/architecture/layers/index.md) for where a piece of code goes |
+| How the web and the shells talk          | [The bridge](docs/guidebook/architecture/layers/bridge.md)                                                                                     |
+| How it looks and behaves                 | [Design](docs/guidebook/design/index.md), and Storybook on port 3002                                                                           |
+| How the system is drawn                  | [`docs/architecture/`](docs/architecture/AGENTS.md) – one C4 model, every diagram rendered from it                                             |
+| How to set up, run, and check            | [Development](docs/guidebook/development/index.md), and [Working in the repository](#working-in-the-repository) below                          |
+| How checkouts run side by side           | [Worktrees](docs/guidebook/development/worktrees.md)                                                                                           |
+| What runs behind a checkout's one origin | [Environments](docs/guidebook/development/environments.md), and [The mock back-end](docs/guidebook/testing/mock.md) for local                  |
+| What is tested, and how                  | [Testing](docs/guidebook/testing/index.md)                                                                                                     |
+| How it is versioned, released, and run   | [Maintenance](docs/guidebook/maintenance/index.md), and [Versioning](#versioning) below                                                        |
+| How work moves from an idea to a commit  | [Process](docs/guidebook/process/index.md), and [Agents](#agents) below                                                                        |
+| Why something is the way it is           | [The decision log](docs/decisions/index.md)                                                                                                    |
+| What a word means                        | [Glossary](docs/guidebook/glossary/index.md)                                                                                                   |
 
 Some guidebook pages describe what is designed but not yet built, without marking which. Where a page and the code disagree, read the code for what exists.
 
@@ -75,7 +76,11 @@ Some guidebook pages describe what is designed but not yet built, without markin
 
 The same checks run in GitHub Actions as separate steps ([Continuous integration](docs/guidebook/development/continuous-integration.md)). Locally, `commit-msg` holds the subject to the [commit message rules](#commit-messages), and `pre-push` runs the checks and tests whose toolchains are installed, stopping at the first failure.
 
-Campfire runs in three environments – `pnpm start:local` with the mock, `start:dev` with the real back-end in containers, and `start:prod` with the built image – all on one origin, `http://localhost:8000` ([Environments](docs/guidebook/development/environments.md)). Ports are coordinated by hand, so two servers can run at once: `start:web` is 3000, `start:guidebook` 3001, `start:storybook` 3002, `start:arch` 3003, and `start:mock` 8003. Every `start:` script frees its port first, naming what it stopped, so starting one over a running server replaces it. An agent therefore asks for a running server before starting one, starts its own in the background, waits until it answers, and stops it before handing back.
+Campfire runs in three environments – `pnpm start:local` with the mock, `start:dev` with the real back-end in containers, and `start:prod` with the built image – all on the checkout's one origin ([Environments](docs/guidebook/development/environments.md)). The main checkout answers at `http://localhost:8000`, and a worktree at its folder's name, such as `http://campfire-44-poll.localhost`, so several checkouts run side by side ([Worktrees](docs/guidebook/development/worktrees.md), [ADR 045](docs/decisions/045-serve-each-checkout-on-an-origin-of-its-own.md)).
+
+Every port is declared once, in `config/ports/ports.txt`, so two servers can run at once: `start:web` is 3000, `start:guidebook` 3001, `start:storybook` 3002, `start:arch` 3003, and `start:mock` 8003. Those numbers are the main checkout's. A worktree has ports of its own, and every `start:` script prints the address it answers at – read it from the output rather than assuming one. Every `start:` script frees its checkout's ports first, naming what it stopped, so starting one over a running server replaces it, and it never stops another checkout's containers.
+
+An agent therefore asks for a running server before starting one, starts its own in the background, waits until it answers, and stops it before handing back. It stops what it started with `pnpm stop`, which stops this checkout's servers and containers and nothing else – never by killing whatever listens on a port, which may be Docker or another checkout's server.
 
 A Storybook story's title puts it under Introduction, Foundations, Components, or `Modules/<Module>/…`, and a story that needs data stubs it in the story, because nothing in Storybook touches a network. How the catalog is organized is in the guidebook's [Design](docs/guidebook/design/index.md) chapter, and its decorators are in `libraries/AGENTS.md`.
 
@@ -85,7 +90,7 @@ A Storybook story's title puts it under Introduction, Foundations, Components, o
 - `libraries/` – generic, reusable packages ([`libraries/AGENTS.md`](libraries/AGENTS.md))
 - `modules/` – feature modules, each a domain capability ([`modules/AGENTS.md`](modules/AGENTS.md))
 - `tools/` – development tooling that ships to nobody: `mock`, the back-end stand-in behind `pnpm start:mock`
-- `config/` – shared tooling configuration, one directory per tool, plus `environments/local|dev|prod` for the three ways Campfire runs
+- `config/` – shared tooling configuration, one directory per tool, plus `environments/local|dev|prod` for the three ways Campfire runs and `ports/` for the one declaration of every server's port
 - `scripts/` – every script the `pnpm` scripts run ([`scripts/AGENTS.md`](scripts/AGENTS.md))
 - `docs/` – the decision log, the software guidebook, and the C4 architecture model
 - `.agents/` – the agent definitions, the skills, and the per-branch spec scratch
@@ -245,9 +250,9 @@ Work is tracked as GitHub issues, created from the templates in `.github/ISSUE_T
 - **Audience** – a feature and a bug name who they are for, from the dropdown in `feature.yml` and `bug.yml`. It lists the same people the architecture model draws, in the same words, and is never a label.
 - **Component** – a `component:*` label for every area an issue touches – an app, a module, or a cross-cutting area. No template applies one, so they go on by hand or with `--label`.
 
-Work across the WSJ27 repositories is followed on the [WSJ27 project](https://github.com/orgs/Scouterna/projects/8), with a board for Campfire, one for the back-end services, and one for the CMS and Discord, beside a Backlog of everything. A Campfire issue joins it on its own, starts in Todo, and moves to Done when it closes. The board holds what someone is working on now and what comes next, not every idea, and there are no milestones.
+Work across the WSJ27 repositories is followed on the [WSJ27 project](https://github.com/orgs/Scouterna/projects/8), with a board for Campfire, one for the back-end services, and one for the CMS and Discord, beside a Backlog of the drafts. A draft waiting on an answer from people outside the team is in Needs input until it has one. A Campfire issue joins it on its own and starts in Todo, closing it moves it to In Dev, and it moves on to In Staging and In Prod as the change reaches each environment. The board holds what someone is working on now and what comes next, not every idea, and there are no milestones.
 
-Work Campfire needs in a repository it does not own – the auth service, the project API, the CMS – starts as a draft on the project rather than as an issue there. The draft says what is needed and why in a few sentences, and may be in Swedish, since it is read by the people who look after that repository rather than kept in this one. Whoever picks it up turns it into an issue in their repository, and the Campfire issue that waits on it records it as blocked by from then on.
+Work Campfire needs in a repository it does not own – the auth service, the project API, the CMS – starts as a draft on the project rather than as an issue there. The draft says what is needed and why in a few sentences, in English like everything on the project. Whoever picks it up turns it into an issue in their repository, and the Campfire issue that waits on it records it as blocked by from then on.
 
 An issue is read long before anyone opens the code, so it says the need and the outcome and leaves the how to the requirements, the design, and the commits:
 

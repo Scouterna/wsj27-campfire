@@ -1,7 +1,11 @@
 # 012. Run Campfire in three environments on one origin
 
 ::: info Status
-<p><Badge type="tip" text="Accepted" /> <Badge type="info" text="2026-09-15" /></p>
+<p><Badge type="warning" text="Superseded by ADR 045" /> <Badge type="info" text="2026-09-15" /></p>
+:::
+
+::: warning A later record replaced part of this
+[ADR 045](045-serve-each-checkout-on-an-origin-of-its-own.md) replaces the one fixed origin with an origin per checkout: the main checkout keeps `http://localhost:8000`, and a worktree answers at a name of its own. The three environments, the folder per environment, and the path rules stand, and each checkout still serves everything on one origin.
 :::
 
 ::: warning A later record added to this

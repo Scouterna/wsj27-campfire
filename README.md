@@ -24,11 +24,13 @@ pnpm start:guidebook  # the guidebook at http://localhost:3001
 Node.js LTS and pnpm build the web application and the tooling. The shells need Xcode and the Android SDK, the local environment needs Caddy, and the container environments need Docker – [Setting up](docs/guidebook/development/setup.md) has the full list.
 
 ```sh
-pnpm start:local      # the whole app on http://localhost:8000, with the mock back-end
+pnpm start:local      # the whole app, with the mock back-end, at http://localhost:8000
 pnpm start:storybook  # every component, widget, and screen, on port 3002
 pnpm start:apple      # the Apple shell on a Simulator
 pnpm start:android    # the Android shell on an emulator
 ```
+
+The addresses are the main checkout's. A git worktree runs beside it at an address and on ports of its own, which each script prints – see [Worktrees](docs/guidebook/development/worktrees.md).
 
 [The scripts](docs/guidebook/development/scripts.md) lists every script, and [the checks](docs/guidebook/development/checks.md) says what a change passes before it leaves the machine.
 

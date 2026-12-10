@@ -76,7 +76,7 @@ jobs:
                      --jq '.[].filename')"
 
           if printf '%s\n' "$files" \
-             | grep -qE '^(modules/${{ matrix.module }}/|modules/authentication/${{ matrix.module == 'home' && '|modules/' || '' }}|apps/web/|libraries/|tools/mock/|config/playwright/|config/vite/|config/environments/local/|scripts/start/|tsconfig\.json$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.tool-versions$|\.github/workflows/test_web\.yml$)'; then
+             | grep -qE '^(modules/${{ matrix.module }}/|modules/authentication/${{ matrix.module == 'home' && '|modules/' || '' }}|apps/web/|libraries/|tools/mock/|config/playwright/|config/vite/|config/environments/local/|config/ports/|scripts/start/|scripts/worktree/|tsconfig\.json$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|\.tool-versions$|\.github/workflows/test_web\.yml$)'; then
             echo "module=true" >> "$GITHUB_OUTPUT"
           else
             echo "module=false" >> "$GITHUB_OUTPUT"

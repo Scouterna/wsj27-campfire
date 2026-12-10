@@ -9,7 +9,7 @@ It serves `wsj27-auth-api` under `/api/auth`, `wsj27-project-api` under `/api/pr
 ```text
 tools/mock/
 ├── src/
-│   ├── main.ts        listens on 8003 – the only file that starts anything
+│   ├── main.ts        listens on the checkout's mock port – the only file that starts anything
 │   ├── app.ts         createApp(), every route, importable without listening
 │   ├── auth/          wsj27-auth-api
 │   ├── project/       wsj27-project-api
@@ -31,8 +31,9 @@ tools/mock/
 
 ## Running it
 
-- `pnpm start:mock` runs it alone on 8003. Signing in works only through `http://localhost:8000`, because the auth service's public URL and redirect allowlist name that origin.
-- `pnpm start:local` runs it behind Caddy on `:8000`, where [`config/environments/local/Caddyfile`](../../config/environments/local/Caddyfile) proxies its prefixes to it. Nothing talks to 8003 except Caddy.
+- `pnpm start:mock` runs it alone on the checkout's mock port, 8003 in the main checkout. Signing in works only through the checkout's origin, because the auth service's public URL and redirect allowlist name that origin.
+- `pnpm start:local` runs it behind the checkout's Caddy, where [`config/environments/local/Caddyfile`](../../config/environments/local/Caddyfile) proxies its prefixes to it. Nothing talks to the mock's port except Caddy.
+- It is told its port and its origin, as `CAMPFIRE_PORT_MOCK` and `CAMPFIRE_ORIGIN`, and `main.ts` refuses to start without them. It has no workspace dependencies, so it does not read the port declaration itself.
 - `scripts/start/local.sh` reports the environment up only once `/__mock__/state` answers both on the port and through Caddy.
 - The dev and prod environments run the real services instead, behind the same paths.
 
@@ -51,7 +52,7 @@ tools/mock/
 | `static/refresh.js`                                                                                                        | `wsj27-auth-api`: `static/refresh.js`, copied verbatim                                    |
 
 - **`/api/auth`** serves every route the auth service serves but impersonation, because locally a developer becomes someone else by signing out and picking another persona. The access token is a real RS256 JWT in the service's claim shape, signed with a key made at start and published at `certs`, with the service's cookie lifetimes.
-- **The settings are the dev environment's**, not the service's defaults: the public URL on `localhost:8000`, redirects only there, no `Secure` flag, and no service-account secrets, so `token` refuses every client.
+- **The settings are the dev environment's**, not the service's defaults: the public URL on the checkout's origin, redirects only there, no `Secure` flag, and no service-account secrets, so `token` refuses every client.
 - **One hop is skipped.** The auth service polls the project API's role map over HTTP; the mock reads it in process, once, because the roles cannot change while it runs.
 - **One answer sits beside the forms.** The service reads a management member's Funktion and Roll from Scoutnet question 120008, which the form template the mock copies does not publish, so the seed holds it on the member as `cmtRole` instead, and the same slug rules run on it.
 - **`/api/project`** serves the service's participant routes, and `scoutnet/refresh` answers `null`. It serves the cases service too, with its cases in memory where the service has its database. Every route verifies the auth service's token from its cookie or a bearer header, with the service's leeway and no issuer or audience check.
