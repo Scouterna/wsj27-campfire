@@ -4,7 +4,7 @@ The repositories behind this skill, the state of things when it was last checked
 
 ## Last checked
 
-6 December 2026, for version 1.6 – `wsj27-infra` for how the environments deploy, staging included. 2 November 2026, for version 1.4 – `wsj27-project-api` at `v1.4.0`, which is `main` af65bf6, for the patrol route and the state below. 22 October 2026 for the cases service otherwise. The rest stands as checked on 1 October 2026.
+11 December 2026, for version 1.7 – both Discord bots, against their repositories. 6 December 2026, for version 1.6 – `wsj27-infra` for how the environments deploy, staging included. 2 November 2026, for version 1.4 – `wsj27-project-api` at `v1.4.0`, which is `main` af65bf6, for the patrol route and the state below. 22 October 2026 for the cases service otherwise. The rest stands as checked on 1 October 2026.
 
 ## Sources
 
@@ -16,7 +16,7 @@ The repositories behind this skill, the state of things when it was last checked
 | `Scouterna/azure-webservices`           | Public     | The shared cluster                                                                    |
 | `Scouterna/discord-scoutid-linked-role` | Public     | Discord linked roles through ScoutID                                                  |
 | `Scouterna/wsj27-infra`                 | Private    | The cluster's WSJ27 manifests, Discord, and Azure storage – described in general only |
-| `Scouterna/wsj27-discord-bot`           | Private    | The Discord bot – described in general only                                           |
+| `Scouterna/wsj27-discord-bot`           | Public     | The contingent's own Discord bot                                                      |
 
 Describe a private repository's mechanism only – never its code, names, or internal addresses. This skill is published.
 
