@@ -1408,7 +1408,7 @@ describe("the machine's lock", () => {
   it("is not taken from the next holder when the one read has let go and ended", async () => {
     const marker = path.join(base, "held")
     const hold = (seconds: string): string =>
-      `hold() { mkdir "${marker}" 2>/dev/null || echo clash; sleep ${seconds}; rmdir "${marker}" 2>/dev/null || true; }`
+      `hold() { (set -C; : >"${marker}") 2>/dev/null || echo clash; sleep ${seconds}; rm -f "${marker}"; }`
     // The first holder ends while the slow script is between reading who holds the lock
     // and asking whether that process is alive, and the next holder has it by then.
     const first = startBeside([hold("0.7"), "with_lock hold"].join("\n"))
@@ -1429,13 +1429,13 @@ describe("the machine's lock", () => {
     const lock = path.join(home, "lock")
     const marker = path.join(base, "held")
     const lines = [
-      `hold() { mkdir "${marker}" 2>/dev/null || echo clash; sleep 0.05; rmdir "${marker}" 2>/dev/null || true; }`,
+      `hold() { (set -C; : >"${marker}") 2>/dev/null || echo clash; sleep 0.05; rm -f "${marker}"; }`,
       "with_lock hold",
     ].join("\n")
 
+    mkdirSync(home, { recursive: true })
     for (let round = 0; round < 5; round += 1) {
-      mkdirSync(lock, { recursive: true })
-      writeFileSync(path.join(lock, "pid"), `${String(deadPid())}\n`)
+      writeFileSync(lock, `${String(deadPid())}\n`)
 
       const held = await Promise.all(Array.from({ length: 8 }, () => startBeside(lines)))
 
@@ -1446,7 +1446,7 @@ describe("the machine's lock", () => {
 
   it("is taken again by a script whose own hold was interrupted", () => {
     const lock = path.join(home, "lock")
-    const lines = [`mkdir -p "${lock}"`, `echo $$ >"${lock}/pid"`, "with_lock echo taken"]
+    const lines = [`mkdir -p "${home}"`, `echo $$ >"${lock}"`, "with_lock echo taken"]
 
     expect(start(lines.join("\n"))).toEqual({ output: "taken\n", status: 0 })
   })

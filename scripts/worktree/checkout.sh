@@ -274,12 +274,19 @@ checkout_load() {
 
 # --- The lock ---
 
+# Makes a file holding this script's pid, or fails when the path is taken. The shell
+# makes it itself under `set -C`, which either creates the file or fails. mkdir is no
+# substitute, because the one in Ubuntu 26.04 can succeed for two scripts at once.
+take_file() {
+  (set -C && echo $$ >"$1") 2>/dev/null
+}
+
 # Runs a command while holding the machine's lock, and returns its status. The lock is
-# a directory, because mkdir either makes it or fails, with the holder's pid inside so a
-# lock left by a script that died is taken over at once. So is one holding this
-# script's own pid, which an interrupted hold left for the exit handler to meet.
+# a file only one script can make, with the holder's pid in it so a lock left by a
+# script that died is taken over at once. So is one holding this script's own pid,
+# which an interrupted hold left for the exit handler to meet.
 #
-# The takeover is itself guarded by a directory, and the holder is read again under the
+# The takeover is itself guarded by such a file, and the holder is read again under the
 # guard, so of the scripts that saw a dead holder only one removes its lock, and none
 # removes the lock the next holder has made since.
 #
@@ -289,12 +296,12 @@ checkout_load() {
 # whose status is tested does, so what it calls checks its own failures.
 with_lock() {
   machine_home_usable || die "The machine directory $(machine_home) cannot be written, so nothing can be set up or routed."
-  lock_directory="$(machine_home)/lock"
+  lock_file="$(machine_home)/lock"
   lock_tries=100
-  until mkdir "$lock_directory" 2>/dev/null; do
-    lock_holder=$(cat "$lock_directory/pid" 2>/dev/null || true)
-    if mkdir "$lock_directory.takeover" 2>/dev/null; then
-      lock_stale=$(cat "$lock_directory/pid" 2>/dev/null || true)
+  until take_file "$lock_file"; do
+    lock_holder=$(cat "$lock_file" 2>/dev/null || true)
+    if take_file "$lock_file.takeover"; then
+      lock_stale=$(cat "$lock_file" 2>/dev/null || true)
       lock_taken=0
       if [ -n "$lock_stale" ]; then
         # A holder that is gone either died holding the lock or let it go and ended
@@ -302,25 +309,24 @@ with_lock() {
         # a lock that still names the dead holder was left behind, so it is read again.
         if [ "$lock_stale" = "$$" ] || {
           ! kill -0 "$lock_stale" 2>/dev/null \
-            && [ "$(cat "$lock_directory/pid" 2>/dev/null || true)" = "$lock_stale" ]
+            && [ "$(cat "$lock_file" 2>/dev/null || true)" = "$lock_stale" ]
         }; then
-          rm -rf "$lock_directory"
+          rm -f "$lock_file"
           lock_taken=1
         fi
       fi
-      rmdir "$lock_directory.takeover" 2>/dev/null || true
+      rm -f "$lock_file.takeover"
       [ "$lock_taken" -eq 1 ] && continue
     fi
     lock_tries=$((lock_tries - 1))
     if [ "$lock_tries" -le 0 ]; then
-      die "Another Campfire script holds $lock_directory (pid ${lock_holder:-unknown}) – remove that folder and $lock_directory.takeover if that process is gone."
+      die "Another Campfire script holds $lock_file (pid ${lock_holder:-unknown}) – remove it and $lock_file.takeover if that process is gone."
     fi
     sleep 0.1
   done
-  echo $$ >"$lock_directory/pid"
   lock_status=0
   "$@" </dev/null || lock_status=$?
-  rm -rf "$lock_directory"
+  rm -f "$lock_file"
   return "$lock_status"
 }
 
